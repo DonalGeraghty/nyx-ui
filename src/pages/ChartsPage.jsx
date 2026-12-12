@@ -1,155 +1,111 @@
 import { useEffect, useState } from 'react'
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Line,
-  LineChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts'
 import { useAuth } from '../context/AuthContext'
 import { demoFoodEntries } from '../data/foodEntries'
-import { listMeals, toDisplayEntries } from '../services/nutrition'
-import { aggregateRecentDays, filterRecentEntries } from '../utils/nutrition'
+import { listMealsForPeriod, toDisplayEntries } from '../services/nutrition'
+import { addLocalDays, localDateFromKey, localDateKey, weekPeriodFor } from '../utils/nutrition'
+import { aggregateWeek, defaultTargets, validTargets, targetMet, weeklySummary } from '../utils/weeklyNutrition'
+import WeekNavigator from '../components/WeekNavigator'
+import NutritionTargetChart from '../components/NutritionTargetChart'
+import './WeeklyNutrition.css'
 
-const tooltipStyle = {
-  background: '#050505',
-  border: '1px solid #1c1c1c',
-  borderRadius: '.5rem',
+function readTargets(key) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(key))
+    return validTargets(saved) ? saved : defaultTargets
+  } catch { return defaultTargets }
 }
 
-function ChartsPage() {
-  const { user } = useAuth()
-  const [entries, setEntries] = useState(user?.isDemo ? demoFoodEntries : [])
-  const [loading, setLoading] = useState(!user?.isDemo)
+function TargetSettings({ targets, onSave }) {
+  const [draft, setDraft] = useState(targets)
   const [error, setError] = useState('')
-
-  useEffect(() => {
-    if (user?.isDemo) return undefined
-    let active = true
-    listMeals(100)
-      .then((rows) => {
-        if (active) setEntries(toDisplayEntries(rows))
-      })
-      .catch((requestError) => {
-        if (active) setError(requestError.message || 'Could not load nutrition data.')
-      })
-      .finally(() => {
-        if (active) setLoading(false)
-      })
-    return () => {
-      active = false
-    }
-  }, [user?.isDemo])
-
-  const recentEntries = filterRecentEntries(entries)
-  const dailyData = aggregateRecentDays(entries)
-  const totalCalories = dailyData.reduce((total, day) => total + day.calories, 0)
-  const totalProtein = dailyData.reduce((total, day) => total + day.protein, 0)
-  const dayCount = 7
-  const daysLogged = dailyData.filter((day) => day.meals > 0).length
-  const highestCalorieDay = dailyData.reduce(
-    (highest, day) => (!highest || day.calories > highest.calories ? day : highest),
-    null,
-  )
-
-  const metrics = [
-    { label: '7-day avg calories', value: `${Math.round(totalCalories / dayCount).toLocaleString()} kcal` },
-    { label: '7-day avg protein', value: `${Math.round(totalProtein / dayCount)} g` },
-    { label: 'Meals logged', value: recentEntries.length },
-    { label: 'Days logged', value: daysLogged },
-  ]
-
-  return (
-    <main className="content-page">
-      <div className="content-inner charts-page">
-        <header>
-          <h1>Charts</h1>
-          <p>Nutrition trends from the last seven days.</p>
-        </header>
-
-        {loading ? (
-          <div className="charts-empty">Loading nutrition data…</div>
-        ) : error ? (
-          <div className="charts-empty" role="alert">{error}</div>
-        ) : !recentEntries.length ? (
-          <div className="charts-empty">No food data is available to chart yet.</div>
-        ) : (
-          <>
-            <section className="metric-grid" aria-label="Nutrition summary">
-              {metrics.map((metric) => (
-                <div className="metric-card" key={metric.label}>
-                  <span>{metric.label}</span>
-                  <strong>{metric.value}</strong>
-                </div>
-              ))}
-            </section>
-
-            <div className="chart-grid">
-              <section className="chart-card" aria-labelledby="calories-chart-title">
-                <h2 id="calories-chart-title">Daily calories</h2>
-                <div className="chart-body">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={dailyData} accessibilityLayer margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                      <CartesianGrid stroke="#1c1c1c" vertical={false} />
-                      <XAxis dataKey="label" stroke="#888" tickLine={false} axisLine={false} />
-                      <YAxis
-                        stroke="#888"
-                        tickLine={false}
-                        axisLine={false}
-                        width={48}
-                        domain={[0, (dataMax) => Math.max(2000, dataMax)]}
-                      />
-                      <Tooltip
-                        contentStyle={tooltipStyle}
-                        cursor={{ fill: '#0a0a0a' }}
-                        formatter={(value) => [`${Number(value).toLocaleString()} kcal`, 'Calories']}
-                      />
-                      <Bar dataKey="calories" fill="#f2f2f2" radius={[4, 4, 0, 0]} />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-                <p className="chart-summary">
-                  Highest intake was {highestCalorieDay.calories.toLocaleString()} kcal on {highestCalorieDay.label}.
-                </p>
-              </section>
-
-              <section className="chart-card" aria-labelledby="protein-chart-title">
-                <h2 id="protein-chart-title">Daily protein</h2>
-                <div className="chart-body">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={dailyData} accessibilityLayer margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
-                      <CartesianGrid stroke="#1c1c1c" vertical={false} />
-                      <XAxis dataKey="label" stroke="#888" tickLine={false} axisLine={false} />
-                      <YAxis stroke="#888" tickLine={false} axisLine={false} width={40} />
-                      <Tooltip
-                        contentStyle={tooltipStyle}
-                        formatter={(value) => [`${value} g`, 'Protein']}
-                      />
-                      <Line
-                        type="monotone"
-                        dataKey="protein"
-                        stroke="#f2f2f2"
-                        strokeWidth={2}
-                        dot={{ fill: '#000', stroke: '#f2f2f2', strokeWidth: 2, r: 4 }}
-                        activeDot={{ r: 5 }}
-                      />
-                    </LineChart>
-                  </ResponsiveContainer>
-                </div>
-                <p className="chart-summary">
-                  Average daily protein was {Math.round(totalProtein / dayCount)} g.
-                </p>
-              </section>
-            </div>
-          </>
-        )}
-      </div>
-    </main>
-  )
+  const fields = [['calorieMin','Calorie minimum'],['calorieMax','Calorie maximum'],['proteinMin','Protein minimum (g)'],['proteinPreferred','Preferred upper (g)']]
+  return <details className="nutrition-panel"><summary>Nutrition targets</summary><p>Personal targets apply to all displayed weeks on this browser.</p>
+    <form className="nutrition-target-form" onSubmit={e => {
+      e.preventDefault()
+      if (!validTargets(draft)) { setError('Enter positive targets with minimums no greater than maximums.'); return }
+      setError(onSave(draft) ? '' : 'Targets updated for this session; browser storage is unavailable.')
+    }}>
+      {fields.map(([key,label]) => <label key={key}>{label}<input type="number" min="1" step="1" required value={draft[key]} onChange={e => setDraft(previous => ({...previous,[key]:Number(e.target.value)}))}/></label>)}
+      <button className="nutrition-action" type="submit">Save targets</button>
+    </form>{error && <p role="alert">{error}</p>}
+  </details>
 }
 
-export default ChartsPage
+function Consistency({ days, targets, summary }) {
+  return <section className="nutrition-panel"><h2>Weekly consistency</h2><p>Based on past days with recorded meals; logging may be incomplete.</p>
+    <div className="nutrition-consistency"><span/>{days.map(d => <span key={d.key}>{d.label}</span>)}
+      {['calories','protein'].map(metric => <div key={metric} style={{display:'contents'}}><span>{metric === 'calories'?'Calories':'Protein'}</span>{days.map(d => {
+        const met = targetMet(d,metric,targets)
+        const status = d.status === 'logged' ? (met?'met':'outside') : d.status
+        return <span key={d.key} className={'nutrition-cell '+status} title={d.label+': '+status} aria-label={d.label+': '+status}>{status==='met'?'✓':status==='outside'?'·':status==='in progress'?'…':'–'}</span>
+      })}</div>)}
+    </div><p>Calories: {summary.caloriesMet}/{summary.count} days · Protein: {summary.proteinMet}/{summary.count} days</p>
+  </section>
+}
+
+function DayDetail({ day, targets }) {
+  return <section className="nutrition-panel"><h2>{day.label} overview</h2><p>{day.key} · {day.status}</p>
+    {day.calories === null ? <p>No meals recorded.</p> : <>
+      <p><strong>{day.calories.toLocaleString()} kcal · {day.protein} g protein</strong></p>
+      <p>{day.calories < targets.calorieMin ? (targets.calorieMin-day.calories).toLocaleString()+' kcal below lower target' : day.calories > targets.calorieMax ? (day.calories-targets.calorieMax).toLocaleString()+' kcal above upper target' : 'Calories within range'} · {targetMet(day,'protein',targets)?'Protein goal reached':Math.round((targets.proteinMin-day.protein)*10)/10+' g to protein goal'}{day.status==='in progress'?' (so far today)':''}</p>
+      {day.entries.map((meal,i) => <div key={meal.id || i} className="nutrition-meal"><span>{meal.food}</span><span>{meal.calories} kcal · {meal.protein} g</span></div>)}
+    </>}
+  </section>
+}
+
+function WeeklyDashboard({ user, logout }) {
+  const now = new Date()
+  const currentPeriod = weekPeriodFor(now)
+  const [week, setWeek] = useState(currentPeriod.key)
+  const period = weekPeriodFor(localDateFromKey(week))
+  const [selected, setSelected] = useState(localDateKey(now))
+  const [result, setResult] = useState(null)
+  const [retry, setRetry] = useState(0)
+  const storageKey = 'nyx.nutrition.targets.' + (user?.accountId || 'demo')
+  const [targets, setTargets] = useState(() => readTargets(storageKey))
+  const saveTargets = value => {
+    setTargets(value)
+    try { localStorage.setItem(storageKey,JSON.stringify(value)); return true } catch { return false }
+  }
+  useEffect(() => {
+    const controller = new AbortController()
+    let active = true
+    const requested = weekPeriodFor(localDateFromKey(week))
+    const publish = value => { if (active) setResult({week,retry,...value}) }
+    if (user?.isDemo) publish({entries:demoFoodEntries})
+    else listMealsForPeriod({...requested,signal:controller.signal}).then(({entries,pagination}) => publish({entries:toDisplayEntries(entries),truncated:pagination?.truncated})).catch(error => {
+      if (!active || error.name === 'AbortError') return
+      if (error.status === 401) logout()
+      else publish({error:error.message || 'Could not load nutrition data.'})
+    })
+    return () => { active=false; controller.abort() }
+  },[week,retry,user?.isDemo,logout])
+  const loaded = result?.week === week && result?.retry === retry
+  const days = aggregateWeek(loaded ? result.entries || [] : [],period,now)
+  const summary = weeklySummary(days,targets)
+  const day = days.find(d => d.key === selected) || days[0]
+  const showPeriod = date => {
+    const next = weekPeriodFor(date)
+    if (next.key > currentPeriod.key) return
+    setWeek(next.key)
+    setSelected(next.key === currentPeriod.key ? localDateKey(now) : next.key)
+  }
+  return <main className="content-page"><div className="content-inner weekly-nutrition">
+    <header><h1>Weekly nutrition</h1><p>Consistency over perfection.</p></header>
+    <WeekNavigator period={period} current={week===currentPeriod.key} loading={!loaded} onPrevious={()=>showPeriod(addLocalDays(period.start,-7))} onNext={()=>showPeriod(addLocalDays(period.start,7))} onCurrent={()=>showPeriod(currentPeriod.start)}/>
+    {!loaded ? <p role="status">Loading this week…</p> : result.error ? <div role="alert"><p>{result.error}</p><button className="nutrition-action" onClick={()=>setRetry(n=>n+1)}>Try again</button></div> : <>
+      {result.truncated && <p role="alert">This week contains more than 500 entries. Totals may be incomplete.</p>}
+      <div className="nutrition-summary">
+        {[['Average calories',summary.calories,'kcal','#e5c290'],['Average protein',summary.protein,'g','#a6b9f4'],['Calories in range',summary.count?summary.caloriesMet+'/'+summary.count:null,'days','#92d7b6'],['Protein goal met',summary.count?summary.proteinMet+'/'+summary.count:null,'days','#92d7b6']].map(([label,value,unit,color])=><div className="nutrition-panel" key={label}><small>{label}</small><strong style={{color}}>{value?.toLocaleString() ?? '—'}</strong><small>{unit} · past logged days</small></div>)}
+      </div>
+      <div className="nutrition-layout">{['calories','protein'].map(metric=><NutritionTargetChart key={metric} days={days} metric={metric} targets={targets} selected={day.key} onSelect={setSelected}/>)}</div>
+      <div className="nutrition-layout"><Consistency days={days} targets={targets} summary={summary}/><DayDetail day={day} targets={targets}/></div>
+    </>}
+    <TargetSettings targets={targets} onSave={saveTargets}/>
+  </div></main>
+}
+
+export default function ChartsPage() {
+  const { user, logout } = useAuth()
+  return <WeeklyDashboard key={user?.accountId || 'anonymous'} user={user} logout={logout}/>
+}
