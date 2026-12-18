@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import DayEntryGroup from '../components/DayEntryGroup'
 import NutritionEntryForm from '../components/NutritionEntryForm'
 import WeekNavigator, { formatWeekRange } from '../components/WeekNavigator'
@@ -54,6 +54,7 @@ function DataPage() {
 
   const groups = useMemo(() => groupEntriesByLocalDay(entries), [entries])
   const totals = useMemo(() => totalNutrition(entries), [entries])
+  const todayTotals = groups.find(group => group.key === localDateKey(now))?.totals
 
   const handleUnauthorized = useCallback((requestError) => {
     if (requestError.status !== 401) return false
@@ -230,8 +231,8 @@ function DataPage() {
       <div className="content-inner">
         <div className="data-page-heading">
           <div>
-            <h1>Data</h1>
-            <p>Nutrition history grouped by local day.</p>
+            <h1>Food diary</h1>
+            <p>Meals and nutrition by day</p>
           </div>
           <div className="data-heading-actions">
             <button
@@ -254,6 +255,13 @@ function DataPage() {
           </div>
         </div>
 
+        {current && !loading && !error && !truncated && (
+          <section className="midnight-today-totals" aria-label="Today’s recorded nutrition">
+            <div><small>Calories today</small><strong>{(todayTotals?.calories ?? 0).toLocaleString()} <span>kcal</span></strong></div>
+            <div><small>Protein today</small><strong>{todayTotals?.protein ?? 0} <span>g</span></strong></div>
+          </section>
+        )}
+        <Link className="midnight-inline-action" to="/nutrition">Describe a meal to Nyx <span aria-hidden="true">→</span></Link>
         <WeekNavigator
           period={period}
           current={current}

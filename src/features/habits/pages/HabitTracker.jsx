@@ -105,7 +105,7 @@ export default function HabitTracker({ page, store, onPage }) {
     </section>
     {notice && <p className="habit-error" role="alert">{notice}</p>}
     {loading ? <section className="empty-state" role="status"><h2>Loading your habits.</h2></section> : <>
-      {page === 'today' && <><div className="habit-toolbar"><span className="eyebrow" role="status">{completeCount} / {due.length} complete</span><button type="button" className="primary-button" onClick={() => setEditor({})}>New habit <Icon name="arrow" size={18} /></button></div>
+      {page === 'today' && <><div className="habit-toolbar"><div className="midnight-habit-progress"><span className="eyebrow" role="status">{completeCount} / {due.length} complete</span><progress aria-label="Today’s habit progress" value={completeCount} max={due.length || 1}/></div><button type="button" className="primary-button" onClick={() => setEditor({})}>New habit <Icon name="arrow" size={18} /></button></div>
         <div className="habit-today-desktop-filters"><Filters state={state} filter={filter} onChange={setFilter} /></div>
         <details className="habit-today-mobile-filters"><summary>Filters <span>{filter.category || filter.group ? `${Number(Boolean(filter.category)) + Number(Boolean(filter.group))} active` : 'All habits'}</span></summary><Filters state={state} filter={filter} onChange={setFilter} /></details>
         {!due.length && <section className="empty-state"><h2>{state.habits.length ? 'Nothing scheduled here today.' : 'Start with something small.'}</h2><p>{state.habits.length ? 'Change your filters or enjoy your day off.' : 'Create your first habit to get started.'}</p></section>}

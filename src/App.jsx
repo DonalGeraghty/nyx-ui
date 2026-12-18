@@ -1,9 +1,9 @@
 import { lazy, Suspense, useEffect } from 'react'
-import { ChartNoAxesCombined, ListChecks, UserRound, Utensils } from 'lucide-react'
+import { ArrowLeft, ChartNoAxesCombined, ListChecks, Settings, Utensils } from 'lucide-react'
 import { BrowserRouter, Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom'
-import AmbientBackground from './components/AmbientBackground'
 import LoginSplash from './pages/LoginSplash'
 import NyxHome from './pages/NyxHome'
+import AssistantHome from './pages/AssistantHome'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { TabSessionProvider } from './features/finance/context/TabSessionContext'
 import { FinanceRefreshButton, FinanceRefreshNotice } from './features/finance/components/FinanceRefresh'
@@ -22,9 +22,9 @@ const SheetsPage = lazy(() => import('./features/finance/pages/SheetsPage'))
 const InstructionsPage = lazy(() => import('./features/finance/pages/InstructionsPage'))
 
 const areas = [
-  { path: '/habits', label: 'Habits', icon: ListChecks, pages: [['', 'Today'], ['/manage', 'Manage'], ['/calendar', 'Calendar']] },
-  { path: '/nutrition', label: 'Nutrition', icon: Utensils, pages: [['', 'Food log'], ['/data', 'Data'], ['/charts', 'Charts']] },
+  { path: '/nutrition', label: 'Nutrition', icon: Utensils, pages: [['', 'Log meal'], ['/data', 'Diary'], ['/charts', 'Week']] },
   { path: '/finance', label: 'Finance', icon: ChartNoAxesCombined, pages: [['/ask', 'Ask'], ['', 'Dashboard'], ['/ledger', 'Ledger'], ['/rules', 'Rules'], ['/sheets', 'Sheets'], ['/guide', 'Guide']] },
+  { path: '/habits', label: 'Habits', icon: ListChecks, pages: [['', 'Today'], ['/manage', 'Manage'], ['/calendar', 'Calendar']] },
 ]
 
 const legacyRoutes = {
@@ -42,56 +42,37 @@ function areaFor(pathname) {
   return areas.find(({ path }) => pathname === path || pathname.startsWith(path + '/'))
 }
 
-function accountAreaKey(accountId) {
-  return 'nyx:last-area:' + accountId
-}
-
-function ResumeArea() {
-  const { user } = useAuth()
-  let saved
-  try { saved = localStorage.getItem(accountAreaKey(user.accountId)) } catch { /* Storage is optional. */ }
-  return <Navigate to={areas.some(({ path }) => path === saved) ? saved : '/nutrition'} replace />
-}
-
 function LegacyRedirect({ to }) {
   const { search, hash } = useLocation()
   return <Navigate to={{ pathname: to, search, hash }} replace />
 }
 
-function AppNavigation({ accountId }) {
+function AppNavigation() {
   const { user } = useAuth()
   const { pathname } = useLocation()
   const area = areaFor(pathname)
+  const home = pathname === '/'
   useEffect(() => {
-    if (area?.pages.some(([suffix]) => area.path + suffix === pathname)) {
-      try { localStorage.setItem(accountAreaKey(accountId), area.path) } catch { /* Storage is optional. */ }
-    }
-    if (pathname !== '/' && !legacyRoutes[pathname] && area?.path !== '/finance') window.scrollTo(0, 0)
-  }, [accountId, area, pathname])
+    if (!legacyRoutes[pathname] && area?.path !== '/finance') window.scrollTo(0, 0)
+  }, [area, pathname])
 
   const links = area?.pages.map(([suffix, label]) => <NavLink key={suffix} to={area.path + suffix} end>{label}</NavLink>)
   const financeToolbar = area?.path === '/finance' && !user?.isDemo
-  return <header className="workspace-header">
+  return <header className={`workspace-header${home ? ' is-home' : ''}`}>
     <div className="workspace-header-main">
-      <NavLink className="workspace-brand" to="/" aria-label="Nyx home">
+      {home ? <span className="workspace-home-label">My Nyx</span> : <NavLink className="workspace-brand" to="/" aria-label="Nyx home">
+        <ArrowLeft size={20} aria-hidden="true" />
         <img src="/icons/nyx-192.png" alt="" width="32" height="32" />
         <span>Nyx</span>
-      </NavLink>
-      <nav className="workspace-areas" aria-label="Primary navigation">
-        <div className="workspace-switcher">
-          {areas.map(({ path, label, icon: Icon }) => (
-            <NavLink key={path} to={path}>
-              <Icon size={16} strokeWidth={1.7} aria-hidden="true" />
-              <span>{label}</span>
-            </NavLink>
-          ))}
-        </div>
-        <NavLink className="workspace-account" to="/account" aria-label="Account">
-          <UserRound size={17} strokeWidth={1.7} aria-hidden="true" />
-          <span>Account</span>
-        </NavLink>
-      </nav>
+      </NavLink>}
+      <NavLink className="workspace-settings" to="/account" aria-label={home ? "Account" : "Settings"}><Settings size={21} aria-hidden="true" /></NavLink>
     </div>
+    {!home && <nav className="workspace-areas" aria-label="Primary navigation">
+      {areas.map(({ path, label, icon: Icon }) => (
+        <NavLink key={path} to={path}><Icon size={17} strokeWidth={1.7} aria-hidden="true" /><span>{label}</span></NavLink>
+      ))}
+      <NavLink className="workspace-account" to="/account"><span>Account</span></NavLink>
+    </nav>}
     {area && <nav className={`workspace-pages${financeToolbar ? ' workspace-finance-pages' : ''}`} aria-label={area.label + ' navigation'}>
       {financeToolbar ? <><div className="workspace-finance-links">{links}</div><FinanceRefreshButton /></> : links}
     </nav>}
@@ -100,9 +81,8 @@ function AppNavigation({ accountId }) {
 
 function AccountWorkspace({ accountId }) {
   return <TabSessionProvider key={accountId}>
-    <div className="app">
-      <AmbientBackground />
-      <AppNavigation accountId={accountId} />
+    <div className="app midnight">
+      <AppNavigation />
       <Suspense fallback={<div className="page-loading" role="status">Loading page&hellip;</div>}>
         <Outlet />
       </Suspense>
@@ -137,7 +117,7 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route element={<ProtectedLayout />}>
-          <Route index element={<ResumeArea />} />
+          <Route index element={<AssistantHome />} />
           <Route path="nutrition">
             <Route index element={<NyxHome />} />
             <Route path="data" element={<DataPage />} />

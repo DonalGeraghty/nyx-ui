@@ -85,11 +85,9 @@ function NyxHome() {
     <main className="hub-page nyx-home">
       <div className="hub-inner">
         <header className="food-log-hero">
-          <p className="home-eyebrow">Natural language nutrition record</p>
           <h1 className="hub-title">Food log.</h1>
           <p>
-            Describe what you ate. Nyx will estimate the nutrition and structure it
-            for you to review before anything is saved.
+            Describe a meal for Nyx to estimate. Review the result before saving.
           </p>
         </header>
 
@@ -106,7 +104,7 @@ function NyxHome() {
               }
             }}
             placeholder="I had a bowl of porridge with banana and honey, plus a coffee with milk…"
-            rows="6"
+            rows="3"
             maxLength="2000"
             disabled={Boolean(busy)}
           />
