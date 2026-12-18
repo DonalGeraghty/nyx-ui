@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { useTabState } from '../features/finance/context/TabSessionContext'
 import { EMPTY_NYX_ACTIVITY, NYX_ACTIVITY_KEY, nyxActivityState } from '../assistant/activity'
 import { useNyxMotion, useNyxGaze } from '../assistant/motion/useNyxMotion'
@@ -19,13 +20,14 @@ export default function NyxMascot({ size = 144, announce = false, presence = fal
   const activeState = nyxActivityState(activity)
   const state = activeState === 'idle' ? (awaitingApproval ? 'awaiting' : choosing ? 'choosing' : listening ? 'listening' : 'idle') : activeState
 
-  const motion = useNyxMotion({ activity: activeState, presence })
-  useNyxGaze(motion.ref, presence && activeState === 'idle' && !motion.reaction)
+  const mascotRef = useRef(null)
+  const { reaction, tap } = useNyxMotion(mascotRef, { activity: activeState, presence })
+  useNyxGaze(mascotRef, presence && activeState === 'idle' && !reaction)
 
   return (
-    <span ref={motion.ref} className={`nyx-mascot${presence ? ' nyx-mascot--presence' : ''}`} data-nyx-state={state} data-nyx-reaction={motion.reaction || undefined} style={presence ? undefined : { width: size, height: size }}>
+    <span ref={mascotRef} className={`nyx-mascot${presence ? ' nyx-mascot--presence' : ''}`} data-nyx-state={state} data-nyx-reaction={reaction || undefined} style={presence ? undefined : { width: size, height: size }}>
       {presence && <span className="nyx-presence-energy" aria-hidden="true"><i /><i /><i /><i /></span>}
-      {presence ? <button className="nyx-mascot-touch" type="button" aria-label="Say hello to Nyx" onClick={motion.tap}><NyxPortrait size={size} expressive /></button> : <NyxPortrait size={size} />}
+      {presence ? <button className="nyx-mascot-touch" type="button" aria-label="Say hello to Nyx" onClick={tap}><NyxPortrait size={size} expressive /></button> : <NyxPortrait size={size} />}
       {announce && <span className="visually-hidden" aria-live="polite">{descriptions[state]}</span>}
     </span>
   )

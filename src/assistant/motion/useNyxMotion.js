@@ -1,13 +1,12 @@
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
 import { useStoredState, useTabSession } from '../../features/finance/context/TabSessionContext'
 import { EMPTY_MOTION, MOTION_KEY, QUIET_RETURN_MS, emitNyxMotion, visibleReaction } from './registry'
 
 export const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true
 
-export function useNyxMotion({ activity, presence }) {
+export function useNyxMotion(ref, { activity, presence }) {
   const session = useTabSession()
   const [motion] = useStoredState(session, MOTION_KEY, EMPTY_MOTION)
-  const ref = useRef(null)
   const reaction = visibleReaction(motion, activity)
   useEffect(() => {
     if (!presence) return
@@ -33,7 +32,7 @@ export function useNyxMotion({ activity, presence }) {
     document.addEventListener('visibilitychange', visibility)
     return () => { clearTimeout(timer); document.removeEventListener('visibilitychange', visibility) }
   }, [session, activity, presence])
-  return { ref, reaction, tap: () => emitNyxMotion(session, 'mascot.tapped') }
+  return { reaction, tap: () => emitNyxMotion(session, 'mascot.tapped') }
 }
 
 // Mutate only CSS variables, never React state, on pointer motion.
