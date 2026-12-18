@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowUpRight, ChevronDown, MessageCircle, UserRound } from 'lucide-react'
+import { ArrowUpRight, ChevronDown, MessageCircle, UserRound } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import NyxMascot from '../components/NyxMascot'
@@ -24,7 +24,7 @@ export default function AssistantHome() {
   const choosing = mode === 'choose'
   const selectedTopic = topics.find(item => item.id === topic)
   const rootRef = useRef(null)
-  const backRef = useRef(null)
+  const homeButtonRef = useRef(null)
   const askRef = useRef(null)
   const wasConversing = useRef(false)
   const [composerFocused, setComposerFocused] = useState(false)
@@ -33,7 +33,7 @@ export default function AssistantHome() {
   const open = () => { emitNyxMotion(session, 'assistant.opening'); setParams({ ask: 'choose' }) }
   useEffect(() => {
     if (conversing) {
-      backRef.current?.focus({ preventScroll: true })
+      homeButtonRef.current?.focus({ preventScroll: true })
       window.scrollTo(0, 0)
     } else if (wasConversing.current) askRef.current?.focus({ preventScroll: true })
     wasConversing.current = conversing
@@ -52,9 +52,8 @@ export default function AssistantHome() {
   return (
     <main ref={rootRef} onFocusCapture={event => { if (event.target.closest(".assistant-composer input")) setComposerFocused(true) }} onBlurCapture={event => { if (event.target.closest(".assistant-composer input")) setComposerFocused(false) }} className={`assistant-home${conversing ? ' is-conversing' : ''}${choosing ? ' is-choosing' : ''}`}>
       <header className="assistant-identity">
-        {conversing && <button className="assistant-home-back" ref={backRef} type="button" onClick={close} aria-label="Return to Nyx home"><ArrowLeft size={22} /></button>}
         {conversing && <Link className="assistant-home-account workspace-settings" to="/account" aria-label="Account" title="Account"><UserRound size={21} aria-hidden="true" /></Link>}
-        <NyxMascot announce presence choosing={choosing} listening={composerFocused && Boolean(selectedTopic)} awaitingApproval={topic === 'food' && Boolean(food.draft && !food.draft.analysis.needs_clarification)} />
+        <NyxMascot announce presence onHome={conversing ? close : undefined} homeButtonRef={homeButtonRef} choosing={choosing} listening={composerFocused && Boolean(selectedTopic)} awaitingApproval={topic === 'food' && Boolean(food.draft && !food.draft.analysis.needs_clarification)} />
         {choosing ? <h1>What&apos;s on your mind?</h1> : <div className="assistant-identity-title">
           <h1>Nyx</h1>
           {selectedTopic && <details className="assistant-topic-switch" key={topic}

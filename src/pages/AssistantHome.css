@@ -14,13 +14,15 @@
 }
 .assistant-home.is-conversing .nyx-mascot--presence { width: 44px; }
 .assistant-home.is-conversing .assistant-identity h1 { font-size: 1.15rem; }
-.assistant-home-back { position: absolute; left: 0; display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: transparent; color: var(--text); border-radius: 50%; cursor: pointer; }
+.assistant-home.is-conversing:not(.is-choosing) .nyx-mascot--presence {
+  position: absolute; inset-inline-start: 0; inset-block: 0;
+  width: 44px; height: 44px; margin-block: auto;
+}
 /* Topic selection is a centred presence, not a row of navigation tabs. */
 .midnight > .assistant-home.is-conversing.is-choosing { overflow-y: auto; overflow-x: hidden; }
 .assistant-home.is-conversing.is-choosing .assistant-identity { position: static; flex-direction: column; padding: 1.5rem 0 1.1rem; margin-top: auto; gap: .85rem; }
 .assistant-home.is-conversing.is-choosing .nyx-mascot--presence { width: clamp(88px, 30vw, 150px); }
 .assistant-home.is-conversing.is-choosing .assistant-identity h1 { font-size: clamp(1.3rem, 5vw, 1.75rem); text-align: center; letter-spacing: -.025em; }
-.assistant-home.is-choosing .assistant-home-back { top: calc(.5rem + env(safe-area-inset-top)); }
 .midnight > .assistant-home.is-conversing.is-choosing { padding-top: calc(3.5rem + env(safe-area-inset-top)); }
 .assistant-topic-cards { display: grid; flex: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; width: min(100%, 27rem); margin: 0 auto auto; padding-bottom: 1.5rem; }
 .assistant-topic-cards button { display: flex; flex-direction: column; align-items: flex-start; text-align: left; min-width: 0; min-height: 120px; gap: .5rem; padding: 1rem; border: 1px solid var(--border); border-radius: 20px; background: var(--surface-raised); color: var(--text); cursor: pointer; transition: background .18s, transform .18s; }

@@ -15,7 +15,7 @@ const descriptions = {
   awaiting: 'Nyx is awaiting your meal approval.',
 }
 
-export default function NyxMascot({ size = 144, announce = false, presence = false, dock = false, awaitingApproval = false, choosing = false, listening = false }) {
+export default function NyxMascot({ size = 144, announce = false, presence = false, dock = false, awaitingApproval = false, choosing = false, listening = false, onHome, homeButtonRef }) {
   const [activity] = useTabState(NYX_ACTIVITY_KEY, EMPTY_NYX_ACTIVITY)
   const activeState = nyxActivityState(activity)
   const state = activeState === 'idle' ? (awaitingApproval ? 'awaiting' : choosing ? 'choosing' : listening ? 'listening' : 'idle') : activeState
@@ -27,7 +27,7 @@ export default function NyxMascot({ size = 144, announce = false, presence = fal
   return (
     <span ref={mascotRef} className={`nyx-mascot${presence ? ' nyx-mascot--presence' : ''}${dock ? ' nyx-mascot--dock' : ''}`} data-nyx-anchor={presence ? (dock ? 'dock' : 'home') : undefined} data-nyx-state={state} data-nyx-reaction={reaction || undefined} style={presence ? undefined : { width: size, height: size }}>
       {presence && !dock && <span className="nyx-presence-energy" aria-hidden="true"><i /><i /><i /><i /></span>}
-      {dock ? <span className="nyx-mascot-touch"><NyxPortrait size={44} expressive /></span> : presence ? <button className="nyx-mascot-touch" type="button" aria-label="Say hello to Nyx" onClick={tap}><NyxPortrait size={size} expressive /></button> : <NyxPortrait size={size} />}
+      {dock ? <span className="nyx-mascot-touch"><NyxPortrait size={44} expressive /></span> : presence ? <button ref={homeButtonRef} className="nyx-mascot-touch" type="button" aria-label={onHome ? "Return to Nyx home" : "Say hello to Nyx"} title={onHome ? "Return to Nyx home" : undefined} onClick={onHome || tap}><NyxPortrait size={size} expressive /></button> : <NyxPortrait size={size} />}
       {announce && <span className="visually-hidden" aria-live="polite">{descriptions[state]}</span>}
     </span>
   )
