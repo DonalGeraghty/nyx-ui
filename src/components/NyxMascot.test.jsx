@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import NyxMascot from './NyxMascot'
-import { TabSessionProvider } from '../features/finance/context/TabSessionContext'
+import { TabSessionProvider } from '../context/TabSessionContext.jsx'
 
 describe('Nyx presence', () => {
   afterEach(() => vi.useRealTimers())

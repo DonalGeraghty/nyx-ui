@@ -1,6 +1,5 @@
 /* Conversation is a mode of Home, not another workspace. */
 .midnight:has(> .assistant-home.is-conversing) { min-height: 0; }
-.midnight:has(> .assistant-home.is-conversing) > .workspace-header.is-home { display: none; }
 .midnight > .assistant-home.is-conversing {
   position: relative;
   height: var(--assistant-height, 100dvh);

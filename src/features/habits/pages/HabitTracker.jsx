@@ -1,4 +1,4 @@
-import { useTabScroll } from '../../finance/context/TabSessionContext'
+import { useTabScroll } from '../../../context/TabSessionContext.jsx'
 import { useContentMotion } from '../../../assistant/motion/useContentMotion'
 import { useEffect, useRef, useState } from 'react'
 import HabitHoldButton from '../components/HabitHoldButton.jsx'

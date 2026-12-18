@@ -1,4 +1,4 @@
-import { useTabScroll } from '../context/TabSessionContext'
+import { useTabScroll } from '../../../context/TabSessionContext.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../../../context/AuthContext.jsx'
 import { deleteFinanceConnection, getFinanceConnection, saveFinanceConnection } from '../services/financeConnection.js'

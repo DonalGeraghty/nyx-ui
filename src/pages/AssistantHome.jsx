@@ -1,17 +1,17 @@
-import { ArrowLeft, ArrowUpRight, ChartNoAxesCombined, ChevronDown, MessageCircle, UserRound, Utensils } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, ChevronDown, MessageCircle, UserRound } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import NyxMascot from '../components/NyxMascot'
 import { useAuth } from '../context/AuthContext'
-import { useTabSession } from '../features/finance/context/TabSessionContext'
+import { useTabSession } from '../context/TabSessionContext.jsx'
 import { workspaces, workspaceDestination } from '../config/workspaces'
+import { assistantTopics as topics, conversationMode } from '../config/assistant'
 import FoodConversation from '../assistant/FoodConversation'
 import { useFoodConversation } from '../assistant/useFoodConversation'
 import { emitNyxMotion } from '../assistant/motion/registry'
 import './AssistantHome.css'
 
 const FinanceConversation = lazy(() => import('../features/finance/pages/AskPage'))
-const topics = [{ id: 'food', label: 'Food', description: 'Meals and nutrition', tone: 'violet', Icon: Utensils }, { id: 'finance', label: 'Finance', description: 'Spending and savings', tone: 'green', Icon: ChartNoAxesCombined }]
 
 export default function AssistantHome() {
   const session = useTabSession()
@@ -19,8 +19,9 @@ export default function AssistantHome() {
   const food = useFoodConversation(logout)
   const [params, setParams] = useSearchParams()
   const topic = params.get('ask')
-  const conversing = ['choose', 'food', 'finance'].includes(topic)
-  const choosing = topic === 'choose'
+  const mode = conversationMode(topic)
+  const conversing = mode !== 'home'
+  const choosing = mode === 'choose'
   const selectedTopic = topics.find(item => item.id === topic)
   const rootRef = useRef(null)
   const backRef = useRef(null)
@@ -66,12 +67,15 @@ export default function AssistantHome() {
       </header>
       {!conversing ? <>
         <nav className="assistant-areas" aria-label="Your workspaces">
-          {workspaces.map(({ label: title, description, path, icon: Icon, tone }) => (
-            <Link className="assistant-area" key={path} to={workspaceDestination(session, workspaces.find(workspace => workspace.path === path))}>
-              <span className={`assistant-area-icon is-${tone}`}><Icon size={25} strokeWidth={1.7} aria-hidden="true" /></span>
-              <span className="assistant-area-copy"><strong>{title}</strong><small>{description}</small></span>
-            </Link>
-          ))}
+          {workspaces.map(workspace => {
+            const { label: title, description, path, icon: Icon, tone } = workspace
+            return (
+              <Link className="assistant-area" key={path} to={workspaceDestination(session, workspace)}>
+                <span className={`assistant-area-icon is-${tone}`}><Icon size={25} strokeWidth={1.7} aria-hidden="true" /></span>
+                <span className="assistant-area-copy"><strong>{title}</strong><small>{description}</small></span>
+              </Link>
+            )
+          })}
         </nav>
         <div className="assistant-ask">
           <button ref={askRef} type="button" className="assistant-ask-trigger" onClick={open}>

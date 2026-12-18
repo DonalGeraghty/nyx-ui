@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { useStoredState, useTabSession } from '../../features/finance/context/TabSessionContext'
+import { useStoredState, useTabSession } from '../../context/TabSessionContext.jsx'
 import { EMPTY_MOTION, MOTION_KEY, QUIET_RETURN_MS, emitNyxMotion, visibleReaction } from './registry'
 
 export const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true

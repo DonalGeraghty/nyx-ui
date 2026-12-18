@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useTabSession } from '../../finance/context/TabSessionContext'
+import { useTabSession } from '../../../context/TabSessionContext.jsx'
 import { emitNyxMotion } from '../../../assistant/motion/registry'
 import { habitRequest } from '../services/habitApi.js'
 import { checkinKey, dateInTimezone, shiftDate } from '../services/habits.js'

@@ -1,4 +1,4 @@
-import { useStoredState, useTabSession } from '../features/finance/context/TabSessionContext'
+import { useStoredState, useTabSession } from '../context/TabSessionContext.jsx'
 import { emitNyxMotion } from './motion/registry'
 import { startNyxActivity } from './activity'
 import { converseMeal, logMeal } from '../services/nutrition'

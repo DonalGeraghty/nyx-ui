@@ -1,4 +1,4 @@
-import { useTabState, useTabScroll } from '../context/TabSessionContext.jsx'
+import { useTabState, useTabScroll } from '../../../context/TabSessionContext.jsx'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useContentMotion } from '../../../assistant/motion/useContentMotion'
 import { useLocation } from 'react-router-dom'

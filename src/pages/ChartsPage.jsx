@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useContentMotion } from '../assistant/motion/useContentMotion'
 import { useAuth } from '../context/AuthContext'
-import { useTabScroll } from '../features/finance/context/TabSessionContext'
+import { useTabScroll } from '../context/TabSessionContext.jsx'
 import { demoFoodEntries } from '../data/foodEntries'
 import { listMealsForPeriod, toDisplayEntries } from '../services/nutrition'
 import { addLocalDays, localDateFromKey, localDateKey, weekPeriodFor } from '../utils/nutrition'

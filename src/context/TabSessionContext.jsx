@@ -1,39 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react'
+import { createTabSession } from './tabSession'
 
 const TabSessionContext = createContext(null)
 
-function createSession() {
-  const values = new Map()
-  const listeners = new Set()
-  return {
-    active: true,
-    requests: {},
-    positions: new Map(),
-    activate() { this.active = true },
-    setRequest(key, request) {
-      if (request) this.requests[key] = request
-      else delete this.requests[key]
-    },
-    subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener) },
-    get(key, initial) { return values.has(key) ? values.get(key) : initial },
-    set(key, update, initial) {
-      if (!this.active) return
-      const next = typeof update === 'function' ? update(this.get(key, initial)) : update
-      values.set(key, next)
-      listeners.forEach((listener) => listener())
-    },
-    dispose() {
-      this.active = false
-      Object.values(this.requests).forEach((controller) => controller?.abort())
-      this.requests = {}
-      values.clear()
-      this.positions.clear()
-    },
-  }
-}
-
 export function TabSessionProvider({ children }) {
-  const [session] = useState(createSession)
+  const [session] = useState(createTabSession)
   useEffect(() => {
     session.activate()
     return () => session.dispose()
@@ -43,7 +14,7 @@ export function TabSessionProvider({ children }) {
 
 export function useTabSession() {
   const provided = useContext(TabSessionContext)
-  const [local] = useState(() => provided ? null : createSession())
+  const [local] = useState(() => provided ? null : createTabSession())
   useEffect(() => {
     if (!local) return
     local.activate()
