@@ -18,14 +18,14 @@ const DashboardPage = lazy(() => import('./features/finance/pages/DashboardPage'
 const TransactionsPage = lazy(() => import('./features/finance/pages/TransactionsPage'))
 const RulesPage = lazy(() => import('./features/finance/pages/RulesPage'))
 const SheetsPage = lazy(() => import('./features/finance/pages/SheetsPage'))
-const InstructionsPage = lazy(() => import('./features/finance/pages/InstructionsPage'))
 
 const legacyRoutes = {
   '/data': '/nutrition/data',
   '/charts': '/nutrition/charts',
   '/transactions': '/finance/ledger',
   '/rules': '/finance/rules',
-  '/instructions': '/finance/guide',
+  '/instructions': '/finance',
+  '/finance/guide': '/finance',
   '/budget': '/finance',
 }
 
@@ -49,7 +49,7 @@ function AppNavigation() {
 
   const renderLinks = pages => pages.map(([suffix, label]) => <NavLink key={suffix} to={area.path + suffix} end>{label}</NavLink>)
   const WorkspaceIcon = area?.icon
-  const utilityPage = ['/finance/sheets', '/finance/guide'].includes(pathname)
+  const utilityPage = /^\/finance\/sheets\/?$/.test(pathname)
   const financeToolbar = area?.path === '/finance' && !user?.isDemo
 
   return <header className={`workspace-header${home ? ' is-home' : ''}`}>
@@ -91,7 +91,7 @@ function FinanceLayout() {
     <h1>Finance</h1>
     <p>Sign in with a Janus account, or start the local Janus demo to explore Finance.</p>
   </div></main>
-  const showStatus = /^\/finance\/(guide|rules)\/?$/.test(pathname) && ['working', 'error'].includes(refresh.phase)
+  const showStatus = /^\/finance\/rules\/?$/.test(pathname) && ['working', 'error'].includes(refresh.phase)
   return <div className="feature-finance">
     {showStatus && <div className="finance-refresh-global"><FinanceRefreshNotice state={refresh} hasData={Boolean(refresh.sync)} /></div>}
     <Outlet />
@@ -119,7 +119,6 @@ export default function App() {
             <Route path="ledger" element={<TransactionsPage />} />
             <Route path="rules" element={<RulesPage />} />
             <Route path="sheets" element={<SheetsPage />} />
-            <Route path="guide" element={<InstructionsPage />} />
           </Route>
           {/* Retired assistant routes resolve to the single home conversation. */}
           <Route path="finance/ask" element={<Navigate to="/?ask=finance" replace />} />

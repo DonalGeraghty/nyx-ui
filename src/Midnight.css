@@ -254,13 +254,8 @@
 }
 
 .midnight .feature-finance .rules-page .rules-hero { padding: 1.9rem 0 1.35rem; }
-.midnight .feature-finance .rules-page .rules-hero h1, .midnight .feature-finance .guide-hero h1 { font-size: clamp(1.8rem,4vw,2.6rem); font-weight: 550; letter-spacing: -.04em; }
+.midnight .feature-finance .rules-page .rules-hero h1 { font-size: clamp(1.8rem,4vw,2.6rem); font-weight: 550; letter-spacing: -.04em; }
 .midnight .feature-finance .rules-page .rules-panel { background: transparent; padding: 0; }
-.midnight .feature-finance .guide-hero { padding: 1.9rem 0 1.35rem; }
-.midnight .feature-finance .guide-toolbar, .midnight .feature-finance .guide-chapter { border-color: var(--line); }
-.midnight .feature-finance .guide-audience { background: var(--surface); border-color: var(--line); }
-.midnight .feature-finance .guide-audience button[aria-pressed='true'] { background: #30263e; color: var(--accent); border-color: var(--border); }
-.midnight .feature-finance .guide-chapter a { color: var(--accent); }
 .midnight .finance-refresh-action { border-color: var(--border); background: var(--surface-raised); color: var(--accent); border-radius: 999px; }
 .midnight .feature-finance .waterfall-scroll { scrollbar-color: #595361 #1b1b20; }
 .midnight .feature-finance .waterfall-grid line { stroke: #34313a; }

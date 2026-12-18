@@ -110,7 +110,6 @@ function AccountPage() {
           <h2 id="finance-settings-heading">Finance</h2>
           <div className="account-finance-links">
             <Link to="/finance/sheets">Google Sheets <ArrowUpRight size={17} aria-hidden="true" /></Link>
-            <Link to="/finance/guide">Finance guide <ArrowUpRight size={17} aria-hidden="true" /></Link>
           </div>
         </section>}
         {!demo && <ExternalLLMNutrition key={user?.email} />}

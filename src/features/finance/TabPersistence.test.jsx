@@ -14,7 +14,7 @@ vi.mock('../../context/AuthContext.jsx', () => ({
   useAuth: () => auth,
   localJanusDemoEnabled: false,
 }))
-vi.mock('../../pages/AccountPage.jsx', () => ({ default: () => <><p>Account settings</p><Link to="/finance/sheets">Google Sheets</Link><Link to="/finance/guide">Finance guide</Link></> }))
+vi.mock('../../pages/AccountPage.jsx', () => ({ default: () => <><p>Account settings</p><Link to="/finance/sheets">Google Sheets</Link></> }))
 vi.mock('./services/finance.js', async (original) => ({ ...await original(), financeChat: vi.fn(), getSummary: vi.fn(), getCashflow: vi.fn(), getSyncStatus: vi.fn(), getCashflowBreakdown: vi.fn(), getTransactions: vi.fn(), syncNow: vi.fn() }))
 vi.mock('./services/financeConnection.js', async (original) => ({ ...await original(), getFinanceConnection: vi.fn() }))
 vi.mock('./services/financeRules.js', async (original) => ({ ...await original(), listFinanceRules: vi.fn(), updateFinanceRule: vi.fn(), previewRulesImport: vi.fn(), commitRulesImport: vi.fn() }))
@@ -94,6 +94,13 @@ it('redirects the old recommendations URL to home food chat', async () => {
   open('/recommendations')
   expect(await screen.findByLabelText('Message Nyx about food')).toBeVisible()
   expect(window.location.pathname + window.location.search).toBe('/?ask=food')
+})
+
+it.each(['/finance/guide', '/instructions'])('redirects retired finance guide URL %s to Overview', async path => {
+  open(path)
+  await screen.findByRole('heading', { name: 'Cash flow' })
+  expect(window.location.pathname).toBe('/finance')
+  expect(screen.queryByRole('link', { name: 'Guide' })).not.toBeInTheDocument()
 })
 
 it('keeps three essential Finance tabs and opens Sheets through Settings', async () => {
