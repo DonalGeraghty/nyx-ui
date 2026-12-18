@@ -43,6 +43,22 @@ jobs:
           npm run check
           npm run build
 
+      - name: Check frontend cache headers
+        run: |
+          set -euo pipefail
+          container=$(docker run -d -p 127.0.0.1:8089:8080 \
+            -v "$PWD/nginx.conf:/etc/nginx/conf.d/default.conf:ro" \
+            -v "$PWD/dist:/usr/share/nginx/html:ro" nginx:alpine)
+          trap 'docker rm -f "$container" >/dev/null' EXIT
+          origin=http://127.0.0.1:8089
+          curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 1 "$origin/health"
+          for path in / /nutrition/charts /index.html /version.json; do
+            curl --fail --silent --show-error -D - -o /dev/null "$origin$path" | tr -d '\r' | grep -iFx 'Cache-Control: no-store'
+          done
+          asset=$(find dist/assets -type f -name '*.js' | head -n 1)
+          curl --fail --silent --show-error -D - -o /dev/null "$origin/${asset#dist/}" | tr -d '\r' | grep -iFx 'Cache-Control: public, max-age=31536000, immutable'
+          curl --silent --show-error -D - -o /dev/null "$origin/assets/missing-release.js" | tr -d '\r' | grep -iFx 'Cache-Control: no-store'
+
       - name: Check legacy redirects
         run: |
           set -euo pipefail
