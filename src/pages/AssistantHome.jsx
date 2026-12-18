@@ -4,8 +4,8 @@ import { Link, useSearchParams } from 'react-router-dom'
 import NyxMascot from '../components/NyxMascot'
 import { useAuth } from '../context/AuthContext'
 import { useTabSession } from '../context/TabSessionContext.jsx'
-import { workspaces, workspaceDestination } from '../config/workspaces'
-import { assistantTopics as topics, conversationMode } from '../config/assistant'
+import { enabledWorkspaces, workspaceDestination } from '../config/workspaces'
+import { enabledAssistantTopics, conversationMode } from '../config/assistant'
 import FoodConversation from '../assistant/FoodConversation'
 import { useFoodConversation } from '../assistant/useFoodConversation'
 import { emitNyxMotion } from '../assistant/motion/registry'
@@ -16,6 +16,8 @@ const FinanceConversation = lazy(() => import('../features/finance/pages/AskPage
 export default function AssistantHome() {
   const session = useTabSession()
   const { user, logout } = useAuth()
+  const topics = enabledAssistantTopics(user)
+  const workspaces = enabledWorkspaces(user)
   const food = useFoodConversation(logout)
   const [params, setParams] = useSearchParams()
   const topic = params.get('ask')
@@ -65,7 +67,7 @@ export default function AssistantHome() {
         </div>}
       </header>
       {!conversing ? <>
-        <nav className="assistant-areas" aria-label="Your workspaces">
+        {workspaces.length > 0 && <nav className="assistant-areas" aria-label="Your workspaces">
           {workspaces.map(workspace => {
             const { label: title, description, path, icon: Icon, tone } = workspace
             return (
@@ -75,12 +77,13 @@ export default function AssistantHome() {
               </Link>
             )
           })}
-        </nav>
-        <div className="assistant-ask">
+        </nav>}
+        {!workspaces.length && <Link className="assistant-chat-empty" to="/account">Choose workspaces in Settings</Link>}
+        {topics.length > 0 && <div className="assistant-ask">
           <button ref={askRef} type="button" className="assistant-ask-trigger" onClick={open}>
             <MessageCircle size={20} aria-hidden="true" /><span>Ask Nyx</span><ArrowUpRight size={18} aria-hidden="true" />
           </button>
-        </div>
+        </div>}
       </> : <>
         {choosing && <nav className="assistant-topic-cards" aria-label="Conversation topic">
           {topics.map(({ id, label, description, Icon, tone }) => <button key={id} type="button" aria-label={label} onClick={() => selectTopic(id)}>

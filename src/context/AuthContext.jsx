@@ -14,6 +14,8 @@ import {
   setStoredToken,
 } from '../config/api'
 
+import { normalizeWorkspacePreferences } from '../config/workspaces'
+
 const AuthContext = createContext(null)
 const DEMO_TOKEN = 'local-demo-session'
 const DEMO_USER = {
@@ -28,6 +30,7 @@ function verifiedProfile(user, email = user.email) {
   return {
     email: user.email || email,
     accountId: user.account_id,
+    workspacePreferences: normalizeWorkspacePreferences(user.workspace_preferences),
     isJanusDemo: localJanusDemoEnabled && user.is_demo === true,
   }
 }
@@ -132,6 +135,29 @@ export function AuthProvider({ children }) {
     return data
   }, [])
 
+  const setWorkspaceEnabled = useCallback(async (id, enabled) => {
+    if (!user?.accountId) throw new Error('Not signed in')
+    const accountId = user.accountId
+    if (user.isDemo) {
+      setUser(current => current?.accountId === accountId
+        ? { ...current, workspacePreferences: { ...current.workspacePreferences, [id]: enabled } } : current)
+      return
+    }
+    const token = getStoredToken()
+    const response = await authFetch(`${API_ENDPOINTS.WORKSPACES}/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ enabled }),
+    })
+    const data = await response.json().catch(() => ({}))
+    if (!response.ok || data.workspace_preferences?.[id] !== enabled) {
+      throw new Error(data.error || 'Could not save your workspace settings. Try again.')
+    }
+    if (getStoredToken() !== token) return
+    setUser(current => current?.accountId === accountId
+      ? { ...current, workspacePreferences: normalizeWorkspacePreferences(data.workspace_preferences) } : current)
+  }, [user])
+
   const deleteAccount = useCallback(async (password) => {
     if (!user?.email) throw new Error('Not signed in')
     if (user.isDemo || user.isJanusDemo) throw new Error('Demo accounts cannot be deleted.')
@@ -157,6 +183,7 @@ export function AuthProvider({ children }) {
       register,
       logout,
       deleteAccount,
+      setWorkspaceEnabled,
       refreshSession: bootstrap,
     }),
     [
@@ -168,6 +195,7 @@ export function AuthProvider({ children }) {
       register,
       logout,
       deleteAccount,
+      setWorkspaceEnabled,
       bootstrap,
     ]
   )

@@ -7,6 +7,8 @@ import { useAuth } from '../context/AuthContext'
 import { API_ENDPOINTS, authFetch } from '../config/api'
 import { downloadText } from '../utils/download'
 import HabitsSettings from '../features/habits/HabitsSettings'
+import WorkspaceSettings from '../components/WorkspaceSettings'
+import { isWorkspaceEnabled } from '../config/workspaces'
 
 function AccountPage() {
   const { user, deleteAccount, logout } = useAuth()
@@ -87,6 +89,8 @@ function AccountPage() {
           <p className="account-demo">This account uses local demo data.</p>
         )}
 
+        <WorkspaceSettings />
+
         {!user?.isDemo && (
           <section className="account-section" aria-labelledby="account-export-heading">
             <h2 id="account-export-heading">Your data</h2>
@@ -106,16 +110,16 @@ function AccountPage() {
         )}
 
         <AISettings />
-        {!user?.isDemo && <section className="account-section" aria-labelledby="finance-settings-heading">
+        {!user?.isDemo && isWorkspaceEnabled(user, 'finance') && <section className="account-section" aria-labelledby="finance-settings-heading">
           <h2 id="finance-settings-heading">Finance</h2>
           <div className="account-finance-links">
             <Link to="/finance/sheets">Google Sheets <ArrowUpRight size={17} aria-hidden="true" /></Link>
           </div>
         </section>}
-        {!demo && <ExternalLLMNutrition key={user?.email} />}
-        <div className="account-integrations">
+        {!demo && isWorkspaceEnabled(user, 'nutrition') && <ExternalLLMNutrition key={user?.email} />}
+        {isWorkspaceEnabled(user, 'habits') && <div className="account-integrations">
           <HabitsSettings />
-        </div>
+        </div>}
 
         {!demo && (
           <section className="account-danger" aria-labelledby="danger-heading">

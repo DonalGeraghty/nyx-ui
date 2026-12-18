@@ -74,3 +74,7 @@ Legacy redirects are temporary HTTP 302 responses so cutovers can be reversed.
 
 For system architecture, infrastructure, integrations and engineering decisions, see [Atlas Docs](https://github.com/DonalGeraghty/atlas-docs).
 
+
+### Personalise Nyx
+
+Account → Workspaces controls Nutrition, Finance and Habits. All are enabled by default; disabled workspaces and related Ask Nyx topics are hidden, including old direct links. Settings are synced through Janus on sign-in or reload. Turning a workspace off does not delete data or revoke integrations. The standalone local demo keeps preferences only in memory.

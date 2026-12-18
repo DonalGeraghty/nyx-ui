@@ -64,6 +64,15 @@ beforeEach(() => {
 })
 afterEach(() => { cleanup(); vi.restoreAllMocks() })
 
+it.each(['/finance/ledger', '/finance/sheets', '/?ask=finance', '/ask', '/transactions'])('redirects disabled finance link %s to home', async path => {
+  auth.user = { accountId: 'one', workspacePreferences: { finance: false } }
+  open(path)
+  await screen.findByRole('heading', { name: 'Nyx' })
+  expect(window.location.pathname + window.location.search).toBe('/')
+  expect(screen.queryByRole('link', { name: /Finance/ })).not.toBeInTheDocument()
+  expect(accountLink()).toBeVisible()
+})
+
 it('uses home for workspace switching and keeps compact local page navigation', async () => {
   const user = userEvent.setup()
   open('/nutrition')

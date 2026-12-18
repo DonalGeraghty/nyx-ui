@@ -6,7 +6,8 @@ import { TabSessionProvider } from '../context/TabSessionContext.jsx'
 import { converseMeal, logMeal } from '../services/nutrition'
 import { financeChat } from '../features/finance/services/finance'
 
-vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ user: {}, logout: vi.fn() }) }))
+const auth = vi.hoisted(() => ({ user: {} }))
+vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ user: auth.user, logout: vi.fn() }) }))
 vi.mock('../services/nutrition', () => ({ converseMeal: vi.fn(), logMeal: vi.fn() }))
 vi.mock('../features/finance/services/finance', () => ({ financeChat: vi.fn(), syncNow: vi.fn() }))
 const meal = { items: [{ food: 'Dal', portion: '300g', calories: 300, protein_g: 20 }], total_calories: 300, total_protein_g: 20, confidence: 'medium', assumptions: [], needs_clarification: false }
@@ -17,7 +18,7 @@ function foodMessage(text) {
   fireEvent.click(screen.getByRole('button', { name: 'Send food message' }))
 }
 
-beforeEach(() => { vi.clearAllMocks(); vi.spyOn(window, 'scrollTo').mockImplementation(() => {}); converseMeal.mockResolvedValue(meal); logMeal.mockResolvedValue({ id: 'one' }) })
+beforeEach(() => { auth.user = {}; vi.clearAllMocks(); vi.spyOn(window, 'scrollTo').mockImplementation(() => {}); converseMeal.mockResolvedValue(meal); logMeal.mockResolvedValue({ id: 'one' }) })
 describe('Nyx assistant home', () => {
   it('keeps one model-independent identity and links to all existing workspaces', () => {
     const { container } = renderHome()
@@ -27,6 +28,24 @@ describe('Nyx assistant home', () => {
     expect(within(workspaces).getByRole('link', { name: /Nutrition/ })).toHaveAttribute('href', '/nutrition/data')
     expect(within(workspaces).getByRole('link', { name: /Finance/ })).toHaveAttribute('href', '/finance')
     expect(within(workspaces).getByRole('link', { name: /Habits/ })).toHaveAttribute('href', '/habits')
+  })
+
+  it('hides disabled workspaces and their conversation topics', () => {
+    auth.user = { workspacePreferences: { nutrition: false, habits: false } }
+    renderHome()
+    expect(screen.queryByRole('link', { name: /Nutrition/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Habits/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Finance/ })).toBeVisible()
+    fireEvent.click(screen.getByRole('button', { name: 'Ask Nyx' }))
+    expect(screen.queryByRole('button', { name: 'Food' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Finance' })).toBeVisible()
+  })
+
+  it('keeps Settings accessible with all workspaces off', () => {
+    auth.user = { workspacePreferences: { nutrition: false, finance: false, habits: false } }
+    renderHome()
+    expect(screen.queryByRole('button', { name: 'Ask Nyx' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Choose workspaces in Settings' })).toHaveAttribute('href', '/account')
   })
 
   it('opens conversation mode on home, hides workspaces, and restores them on return', () => {

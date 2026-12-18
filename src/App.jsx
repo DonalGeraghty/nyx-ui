@@ -8,6 +8,8 @@ import { TabSessionProvider } from './context/TabSessionContext.jsx'
 import { FinanceRefreshButton } from './features/finance/components/FinanceRefresh'
 import NavigationMotion from './assistant/motion/NavigationMotion'
 import MotionOutlet from './assistant/motion/MotionOutlet'
+import { isWorkspaceEnabled, workspaceFor } from './config/workspaces'
+import { assistantTopics, enabledAssistantTopics } from './config/assistant'
 import './features/finance/finance.css'
 
 const DataPage = lazy(() => import('./pages/DataPage'))
@@ -33,15 +35,33 @@ function LegacyRedirect({ to }) {
   return <Navigate to={{ pathname: to, search, hash }} replace />
 }
 
+function WorkspaceGate({ children }) {
+  const { user } = useAuth()
+  const { pathname, search } = useLocation()
+  const workspace = workspaceFor(pathname.toLowerCase())
+  if (workspace && !isWorkspaceEnabled(user, workspace.id)) return <Navigate to="/" replace />
+  if (pathname === '/') {
+    const topic = new URLSearchParams(search).get('ask')
+    const selected = assistantTopics.find(item => item.id === topic)
+    if ((selected && !isWorkspaceEnabled(user, selected.workspaceId))
+        || (topic === 'choose' && !enabledAssistantTopics(user).length)) {
+      return <Navigate to="/" replace />
+    }
+  }
+  return children
+}
+
 function AccountWorkspace({ accountId }) {
   const appRef = useRef(null)
   return <TabSessionProvider key={accountId}>
     <div ref={appRef} className="app midnight">
       <NavigationMotion appRef={appRef}>
+        <WorkspaceGate>
         <WorkspaceHeader />
         <Suspense fallback={<div className="page-loading midnight-skeleton" role="status"><span>Loading page&hellip;</span><i aria-hidden="true" /><i aria-hidden="true" /></div>}>
           <MotionOutlet appRef={appRef} />
         </Suspense>
+        </WorkspaceGate>
       </NavigationMotion>
     </div>
   </TabSessionProvider>
