@@ -37,6 +37,16 @@ export async function analyzeMeal(message) {
   return data.analysis
 }
 
+export async function converseMeal(message, history = [], signal) {
+  const data = await nutritionRequest(API_ENDPOINTS.NUTRITION_CONVERSATION, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message, history }),
+    signal,
+  })
+  return data.analysis
+}
+
 export async function logMeal(
   items,
   sourceMessage,
@@ -160,3 +170,4 @@ export function toDisplayEntries(entries) {
     sourceMessage: entry.source_message || null,
   }))
 }
+

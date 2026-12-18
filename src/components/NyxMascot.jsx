@@ -6,11 +6,13 @@ const descriptions = {
   idle: '',
   thinking: 'Nyx is thinking.',
   responding: 'Nyx has a response ready.',
+  awaiting: 'Nyx is awaiting your meal approval.',
 }
 
-export default function NyxMascot({ size = 144, announce = false, presence = false }) {
+export default function NyxMascot({ size = 144, announce = false, presence = false, awaitingApproval = false }) {
   const [activity] = useTabState(NYX_ACTIVITY_KEY, EMPTY_NYX_ACTIVITY)
-  const state = nyxActivityState(activity)
+  const activeState = nyxActivityState(activity)
+  const state = activeState === 'idle' && awaitingApproval ? 'awaiting' : activeState
 
   return (
     <span className={`nyx-mascot${presence ? ' nyx-mascot--presence' : ''}`} data-nyx-state={state} style={presence ? undefined : { width: size, height: size }}>
