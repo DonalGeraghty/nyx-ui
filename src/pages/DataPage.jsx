@@ -1,6 +1,6 @@
 import { createClientRequestId } from '../utils/clientRequestId'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { Ellipsis } from 'lucide-react'
 import { useTabScroll } from '../features/finance/context/TabSessionContext'
 import DayEntryGroup from '../components/DayEntryGroup'
@@ -328,10 +328,10 @@ function DataPage() {
             <span>Choose another week or add a nutrition entry.</span>
           </div>
         )}
-        <Link className="midnight-inline-action diary-composer" to="/nutrition">Describe a meal to Nyx <span aria-hidden="true">→</span></Link>
       </div>
     </main>
   )
 }
 
 export default DataPage
+

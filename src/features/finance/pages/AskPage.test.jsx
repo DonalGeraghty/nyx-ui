@@ -39,10 +39,10 @@ describe('Ask page', () => {
     expect(screen.getByLabelText('Ask a finance question')).toHaveAccessibleDescription(notice.textContent)
     expect(finance.financeChat).not.toHaveBeenCalled()
     await user.type(screen.getByLabelText('Ask a finance question'), 'First question')
-    await user.click(screen.getByRole('button', { name: 'Ask' }))
+    await user.click(screen.getByRole('button', { name: 'Send finance message' }))
     await screen.findByText('First answer.')
     await user.type(screen.getByLabelText('Ask a finance question'), 'Second question')
-    await user.click(screen.getByRole('button', { name: 'Ask' }))
+    await user.click(screen.getByRole('button', { name: 'Send finance message' }))
     await screen.findByText('Second answer.')
     expect(finance.financeChat).toHaveBeenLastCalledWith('Second question', [
       { role: 'user', content: 'First question' },
@@ -58,7 +58,7 @@ describe('Ask page', () => {
     finance.syncNow.mockResolvedValue({ sync: META })
     await renderPage()
     await user.type(screen.getByLabelText('Ask a finance question'), 'How much did I spend?')
-    await user.click(screen.getByRole('button', { name: 'Ask' }))
+    await user.click(screen.getByRole('button', { name: 'Send finance message' }))
     const getData = await screen.findByRole('button', { name: 'Get data' })
     expect(screen.getByText('How much did I spend?')).toBeInTheDocument()
     expect(screen.queryByText(/POST \/api\/finance\/sync/)).not.toBeInTheDocument()
@@ -76,10 +76,10 @@ describe('Ask page', () => {
     finance.financeChat.mockResolvedValue({ answer: 'October groceries were €42.50.', meta: { ...META, agent: true,
       sources: [{ label: 'Financial totals', category: 'Groceries', period: { start: '2026-10', end: '2026-10' } }] } })
     await renderPage()
-    expect(screen.getByRole('heading', { name: 'Ask Nyx.' })).toBeInTheDocument()
-    expect(screen.getByText('Your finance agent · Read-only')).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Finance chat' })).toBeInTheDocument()
+    expect(screen.getByText('Finance · Read-only')).toBeInTheDocument()
     await user.type(screen.getByLabelText('Ask a finance question'), 'Groceries last month?')
-    await user.click(screen.getByRole('button', { name: 'Ask' }))
+    await user.click(screen.getByRole('button', { name: 'Send finance message' }))
     await user.click(await screen.findByText('Checked 1 source'))
     expect(screen.getByText('Financial totals · Groceries · Oct 2026')).toBeVisible()
   })
@@ -91,7 +91,7 @@ describe('Ask page', () => {
     finance.financeChat.mockResolvedValue({ status: 'success', answer, meta: META })
     await renderPage()
     await user.type(screen.getByLabelText('Ask a finance question'), question)
-    await user.click(screen.getByRole('button', { name: 'Ask' }))
+    await user.click(screen.getByRole('button', { name: 'Send finance message' }))
     expect(await screen.findByText('What is available:')).toHaveProperty('tagName', 'STRONG')
     expect(screen.getByText('Groceries:')).toHaveProperty('tagName', 'STRONG')
     expect(screen.getByText('snapshot_id')).toHaveProperty('tagName', 'CODE')
@@ -99,10 +99,11 @@ describe('Ask page', () => {
     expect(screen.getByRole('table')).toHaveTextContent('October')
     expect(screen.getByText(question)).toHaveProperty('tagName', 'P')
     await user.type(screen.getByLabelText('Ask a finance question'), 'And next month?')
-    await user.click(screen.getByRole('button', { name: 'Ask' }))
+    await user.click(screen.getByRole('button', { name: 'Send finance message' }))
     expect(finance.financeChat).toHaveBeenLastCalledWith('And next month?', [
       { role: 'user', content: question }, { role: 'assistant', content: answer },
     ], expect.any(AbortSignal))
   })
 
 })
+

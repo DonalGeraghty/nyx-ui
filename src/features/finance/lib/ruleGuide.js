@@ -18,7 +18,7 @@ Amounts are signed EUR; only Include provisional totals = YES is eligible. Nativ
 Rules (/finance/rules): choose Import CSV, inspect the preview for new, updated, unchanged, held, and conflicting rows, then select Commit import. Activate only human-agreed rules.
 Ledger (/finance/ledger): inspect source amounts, interpreted amounts, applied rules and review or exclusion reasons.
 Dashboard (/finance): choose a whole-month period and select a month to inspect its category breakdown.
-Ask (/finance/ask): ask read-only questions using the human's saved provider and model. Verify the sources checked and the related Ledger rows.
+Nyx home > Ask Nyx > Finance: ask read-only questions using the human's saved provider and model. Verify the sources checked and the related Ledger rows.
 Guide (/finance/guide): open the setup guide or copy this AI rule brief.
 To set up Ask, create an API key in the provider's official console and check API access and billing. Enter the key in the matching provider card in Account. Choose the provider and model in AI profile and select Save AI profile. Keep keys out of the chat, CSV and Sheet. After changing the Sheet, choose Refresh data beside Guide. Rules apply to the existing import.
 
@@ -57,3 +57,4 @@ Explain what the proposed rules change and what they cannot do. Have me import t
 
 SYNTHETIC EXAMPLE (not a rule to silently activate)
 ${EXAMPLE_RULES}`
+

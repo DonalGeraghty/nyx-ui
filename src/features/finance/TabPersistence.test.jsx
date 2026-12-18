@@ -21,12 +21,27 @@ const META = { snapshot_id: 'snapshot-one', rule_set_version: 1, fetched_at: '20
 const RULE = { rule_id: 'A1', name: 'Food', revision: 1, scope: 'janus', type: 'accounting', field: 'merchant', operator: 'equals', value: 'Shop', action: 'exclude', action_value: '', priority: 100, status: 'active' }
 const nav = label => within(screen.getByRole('navigation', { name: 'Finance navigation' })).getByRole('link', { name: label })
 const accountLink = () => screen.getByRole('link', { name: 'Account' })
-async function switchWorkspace(user, name) {
-  await user.click(screen.getByRole('link', { name: 'Nyx home' }))
-  const workspaces = screen.getByRole('navigation', { name: 'Your workspaces' })
-  await user.click(within(workspaces).getByRole('link', { name: new RegExp(name) }))
+async function goHome(user) {
+  const back = screen.queryByRole('button', { name: 'Return to Nyx home' })
+  if (back) await user.click(back)
+  else if (!screen.queryByRole('navigation', { name: 'Your workspaces' })) await user.click(screen.getByRole('link', { name: 'Nyx home' }))
+  await screen.findByRole('navigation', { name: 'Your workspaces' })
 }
-function open(path = '/finance/ask') { window.history.replaceState({}, '', path); return render(<App />) }
+async function switchWorkspace(user, name) {
+  await goHome(user)
+  await user.click(within(screen.getByRole('navigation', { name: 'Your workspaces' })).getByRole('link', { name: new RegExp(name) }))
+}
+async function openAsk(user) {
+  await goHome(user)
+  await user.click(screen.getByRole('button', { name: 'Ask Nyx' }))
+  await user.click(screen.getByRole('button', { name: 'Finance', exact: true }))
+  await screen.findByLabelText('Ask a finance question')
+}
+async function openAccount(user) {
+  await goHome(user)
+  await user.click(accountLink())
+}
+function open(path = '/?ask=finance') { window.history.replaceState({}, '', path); return render(<App />) }
 function deferred() { let resolve; const promise = new Promise((done) => { resolve = done }); return { promise, resolve } }
 beforeEach(() => {
   vi.resetAllMocks()
@@ -51,6 +66,7 @@ afterEach(() => { cleanup(); vi.restoreAllMocks() })
 it('uses home for workspace switching and keeps local page tabs and settings', async () => {
   const user = userEvent.setup()
   open('/nutrition')
+  await screen.findByRole('heading', { name: 'Food diary' })
   expect(screen.queryByRole('navigation', { name: 'Primary navigation' })).not.toBeInTheDocument()
   const header = screen.getByRole('link', { name: 'Nyx home' }).closest('header')
   expect(within(header).getByText('Nutrition')).toBeVisible()
@@ -59,16 +75,31 @@ it('uses home for workspace switching and keeps local page tabs and settings', a
   expect(within(header).queryByRole('link', { name: 'Habits' })).not.toBeInTheDocument()
   expect(accountLink()).toHaveAttribute('href', '/account')
   const tabs = within(screen.getByRole('navigation', { name: 'Nutrition navigation' }))
-  expect(tabs.getAllByRole('link').map(link => link.textContent)).toEqual(['Diary', 'Week', 'Log meal'])
+  expect(tabs.getAllByRole('link').map(link => link.textContent)).toEqual(['Diary', 'Week'])
+  expect(screen.queryByRole('link', { name: /Describe a meal to Nyx/ })).not.toBeInTheDocument()
   await switchWorkspace(user, 'Finance')
   expect(await screen.findByRole('navigation', { name: 'Finance navigation' })).toBeVisible()
+  expect(screen.queryByRole('link', { name: 'Ask', exact: true })).not.toBeInTheDocument()
+})
+
+it.each(['/finance/ask', '/ask'])('redirects retired finance chat URL %s to the home conversation', async path => {
+  open(path)
+  await screen.findByLabelText('Ask a finance question')
+  expect(window.location.pathname + window.location.search).toBe('/?ask=finance')
+  expect(screen.queryByRole('navigation', { name: 'Finance navigation' })).not.toBeInTheDocument()
+})
+
+it('redirects the old recommendations URL to home food chat', async () => {
+  open('/recommendations')
+  expect(await screen.findByLabelText('Message Nyx about food')).toBeVisible()
+  expect(window.location.pathname + window.location.search).toBe('/?ask=food')
 })
 
 it('puts Overview first and opens the Sheets connection from Finance’s More menu', async () => {
   const user = userEvent.setup()
-  open()
+  open('/finance')
   const financeLinks = within(screen.getByRole('navigation', { name: 'Finance navigation' }).querySelector('.workspace-main-tabs')).getAllByRole('link')
-  expect(financeLinks.map(link => link.textContent)).toEqual(['Overview', 'Ledger', 'Ask'])
+  expect(financeLinks.map(link => link.textContent)).toEqual(['Overview', 'Ledger'])
   await user.click(screen.getByLabelText('More finance pages'))
   await user.click(nav('Sheets'))
   expect(await screen.findByRole('heading', { name: 'Google Sheets' })).toBeVisible()
@@ -128,17 +159,17 @@ it('retains a conversation and unfinished question across tab changes', async ()
   const user = userEvent.setup()
   open()
   await user.type(await screen.findByLabelText('Ask a finance question'), 'First question')
-  await user.click(screen.getByRole('button', { name: 'Ask' }))
+  await user.click(screen.getByRole('button', { name: 'Send finance message' }))
   await screen.findByText('Saved answer')
   await user.type(await screen.findByLabelText('Ask a finance question'), 'Draft question')
   await switchWorkspace(user, 'Nutrition')
   await screen.findByRole('heading', { name: 'Food diary' })
-  await switchWorkspace(user, 'Finance')
+  await openAsk(user)
   await screen.findByLabelText('Ask a finance question')
   expect(screen.getByText('First question')).toBeInTheDocument()
   expect(screen.getByText('Saved answer')).toBeInTheDocument()
   expect(screen.getByLabelText('Ask a finance question')).toHaveValue('Draft question')
-  await user.click(screen.getByRole('button', { name: 'Ask' }))
+  await user.click(screen.getByRole('button', { name: 'Send finance message' }))
   await waitFor(() => expect(finance.financeChat).toHaveBeenLastCalledWith('Draft question', [{ role: 'user', content: 'First question' }, { role: 'assistant', content: 'Saved answer' }], expect.any(AbortSignal)))
 })
 
@@ -148,13 +179,14 @@ it('finishes an answer while away, without sending a duplicate request', async (
   const user = userEvent.setup()
   open()
   await user.type(await screen.findByLabelText('Ask a finance question'), 'Question')
-  await user.click(screen.getByRole('button', { name: 'Ask' }))
+  await user.click(screen.getByRole('button', { name: 'Send finance message' }))
+  await switchWorkspace(user, 'Finance')
   await user.click(nav('Ledger'))
   await act(async () => pending.resolve({ answer: 'Background answer', meta: META }))
-  await user.click(nav('Ask'))
+  await openAsk(user)
   expect(screen.getByText('Background answer')).toBeInTheDocument()
   expect(finance.financeChat).toHaveBeenCalledTimes(1)
-  expect(screen.getByRole('button', { name: 'Ask' })).toBeDisabled()
+  expect(screen.getByRole('button', { name: 'Send finance message' })).toBeDisabled()
 })
 
 it('retains pending and failed Ask status when returning to the tab', async () => {
@@ -163,18 +195,16 @@ it('retains pending and failed Ask status when returning to the tab', async () =
   const user = userEvent.setup()
   open()
   await user.type(await screen.findByLabelText('Ask a finance question'), 'Pending question')
-  await user.click(screen.getByRole('button', { name: 'Ask' }))
-  await user.click(accountLink())
-  await switchWorkspace(user, 'Finance')
-  await user.click(nav('Ask'))
+  await user.click(screen.getByRole('button', { name: 'Send finance message' }))
+  await openAccount(user)
+  await openAsk(user)
   expect(screen.getByText('Checking your ledger…')).toBeInTheDocument()
   expect(screen.getByLabelText('Ask a finance question')).toBeDisabled()
   expect(finance.financeChat).toHaveBeenCalledTimes(1)
   await act(async () => pending.resolve(Promise.reject(new Error('Provider unavailable'))))
   expect(await screen.findByRole('alert')).toHaveTextContent('Provider unavailable')
-  await user.click(accountLink())
-  await switchWorkspace(user, 'Finance')
-  await user.click(nav('Ask'))
+  await openAccount(user)
+  await openAsk(user)
   expect(screen.getByRole('alert')).toHaveTextContent('Provider unavailable')
   expect(screen.getByText('Pending question')).toBeInTheDocument()
 })
@@ -185,7 +215,7 @@ it('aborts and ignores a cleared conversation’s late answer', async () => {
   const user = userEvent.setup()
   open()
   await user.type(await screen.findByLabelText('Ask a finance question'), 'Old question')
-  await user.click(screen.getByRole('button', { name: 'Ask' }))
+  await user.click(screen.getByRole('button', { name: 'Send finance message' }))
   const signal = finance.financeChat.mock.calls[0][2]
   await user.click(screen.getByRole('button', { name: 'New conversation' }))
   expect(signal.aborted).toBe(true)
@@ -200,7 +230,7 @@ it.each(['change account', 'sign out'])('clears state and pending requests on %s
   const user = userEvent.setup()
   const view = open()
   await user.type(await screen.findByLabelText('Ask a finance question'), 'Private question')
-  await user.click(screen.getByRole('button', { name: 'Ask' }))
+  await user.click(screen.getByRole('button', { name: 'Send finance message' }))
   const signal = finance.financeChat.mock.calls[0][2]
   auth.user = action === 'sign out' ? null : { accountId: 'two' }
   view.rerender(<App />)
@@ -220,8 +250,9 @@ it('preserves Ledger filters, sorting and page while fetching current results on
   await user.selectOptions(screen.getByLabelText('Sort'), 'amount_eur:asc')
   await user.click(screen.getByRole('button', { name: 'Next' }))
   await screen.findByText('T-50')
-  await user.click(nav('Ask'))
+  await openAsk(user)
   const count = finance.getTransactions.mock.calls.length
+  await switchWorkspace(user, 'Finance')
   await user.click(nav('Ledger'))
   await screen.findByText('T-50')
   expect(screen.getByLabelText('Merchant')).toHaveValue('Shop')
@@ -241,7 +272,8 @@ it('restores the Dashboard period and category drilldown after navigation', asyn
   const chart = screen.getByRole('region', { name: /Cash flow waterfall/ })
   chart.scrollLeft = 100
   fireEvent.scroll(chart)
-  await user.click(nav('Ask'))
+  await openAsk(user)
+  await switchWorkspace(user, 'Finance')
   await user.click(nav('Overview'))
   await screen.findByRole('group', { name: 'Oct 2026 category cash flow waterfall' })
   expect(screen.getByLabelText('Period')).toHaveValue('custom')
@@ -258,8 +290,9 @@ it('requires a fresh CSV preview after rules change while away', async () => {
   await screen.findByText('A1')
   await user.upload(screen.getByLabelText('Import rules CSV file'), new File(['rule_id,scope\nA1,janus'], 'rules.csv', { type: 'text/csv' }))
   await screen.findByRole('button', { name: 'Commit import' })
-  await user.click(nav('Ask'))
+  await openAsk(user)
   rulesApi.listFinanceRules.mockResolvedValue({ rules: [RULE], rule_set_version: 2 })
+  await switchWorkspace(user, 'Finance')
   await user.click(screen.getByLabelText('More finance pages'))
   await user.click(nav('Rules'))
   await screen.findByText(/The rule set has changed since this preview/)
@@ -278,8 +311,9 @@ it('retains rule drafts and their original revision across newer server data', a
   await user.clear(screen.getByLabelText('Name'))
   await user.type(screen.getByLabelText('Name'), 'My draft')
   // Browser navigation can leave a modal without discarding the edit.
-  act(() => { window.history.pushState({}, '', '/finance/ask'); window.dispatchEvent(new PopStateEvent('popstate')) })
+  act(() => { window.history.pushState({}, '', '/?ask=finance'); window.dispatchEvent(new PopStateEvent('popstate')) })
   rulesApi.listFinanceRules.mockResolvedValue({ rules: [{ ...RULE, revision: 2 }], rule_set_version: 2 })
+  await switchWorkspace(user, 'Finance')
   await user.click(screen.getByLabelText('More finance pages'))
   await user.click(nav('Rules'))
   expect(screen.getByLabelText('Name')).toHaveValue('My draft')
@@ -299,8 +333,9 @@ it('restores the saved page and inner scroll positions', async () => {
   const table = screen.getByRole('region', { name: /Ledger transactions/ })
   table.scrollLeft = 90
   fireEvent.scroll(table)
-  await user.click(nav('Ask'))
+  await openAsk(user)
   await waitFor(() => expect(window.scrollY).toBe(0))
+  await switchWorkspace(user, 'Finance')
   await user.click(nav('Ledger'))
   await screen.findByText('T-0')
   await waitFor(() => expect(window.scrollY).toBe(250))
