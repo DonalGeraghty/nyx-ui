@@ -5,7 +5,7 @@ export const EMPTY_NYX_ACTIVITY = { pending: [], response: null }
 export const RESPONSE_DURATION = 3200
 
 export function nyxActivityState(activity) {
-  return activity.pending.length ? 'thinking' : activity.response ? 'responding' : 'idle'
+  return activity.pending.length ? 'thinking' : activity.response ? (activity.responseKind || 'responding') : 'idle'
 }
 
 export function startNyxActivity(session, signal) {
@@ -14,6 +14,7 @@ export function startNyxActivity(session, signal) {
   session.set(NYX_ACTIVITY_KEY, current => ({
     pending: [...current.pending, token],
     response: null,
+    responseKind: null,
   }), EMPTY_NYX_ACTIVITY)
 
   let finished = false
@@ -31,6 +32,7 @@ export function startNyxActivity(session, signal) {
     session.set(NYX_ACTIVITY_KEY, previous => ({
       pending: previous.pending.filter(item => item !== token),
       response: response || previous.response,
+      responseKind: response ? (success === 'saved' ? 'saved' : 'responding') : previous.responseKind,
     }), EMPTY_NYX_ACTIVITY)
 
     if (response) {
@@ -38,7 +40,7 @@ export function startNyxActivity(session, signal) {
         if (!session.active) return
         const activity = session.get(NYX_ACTIVITY_KEY, EMPTY_NYX_ACTIVITY)
         if (activity.response === response) {
-          session.set(NYX_ACTIVITY_KEY, { ...activity, response: null }, EMPTY_NYX_ACTIVITY)
+          session.set(NYX_ACTIVITY_KEY, { ...activity, response: null, responseKind: null }, EMPTY_NYX_ACTIVITY)
         }
       }, RESPONSE_DURATION)
     }
@@ -46,3 +48,4 @@ export function startNyxActivity(session, signal) {
   signal?.addEventListener('abort', onAbort, { once: true })
   return finish
 }
+

@@ -112,7 +112,7 @@ it('keeps three essential Finance tabs and opens Sheets through Settings', async
   await user.click(await screen.findByRole('link', { name: 'Google Sheets' }))
   expect(await screen.findByRole('heading', { name: 'Google Sheets' })).toBeVisible()
   expect(screen.queryByRole('navigation', { name: 'Finance navigation' })).not.toBeInTheDocument()
-  expect(getFinanceConnection).toHaveBeenCalledOnce()
+  await waitFor(() => expect(getFinanceConnection).toHaveBeenCalledOnce())
   await user.click(screen.getByRole('link', { name: 'Back to settings' }))
   await screen.findByText('Account settings')
   await switchWorkspace(user, 'Finance')
