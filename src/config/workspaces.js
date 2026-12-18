@@ -1,9 +1,11 @@
+import { ChartNoAxesCombined, ListChecks, Utensils } from 'lucide-react'
+
 // Canonical workspace routes. The last visited view is UI state only and lives
 // in the current authenticated tab session, not in persistent account data.
 export const workspaces = [
-  { path: '/nutrition', defaultPath: '/nutrition/data', label: 'Nutrition', pages: [['/data', 'Diary'], ['/charts', 'Week']], more: [] },
-  { path: '/finance', defaultPath: '/finance', label: 'Finance', pages: [['', 'Overview'], ['/ledger', 'Ledger']], more: [['/rules', 'Rules'], ['/sheets', 'Sheets'], ['/guide', 'Guide']] },
-  { path: '/habits', defaultPath: '/habits', label: 'Habits', pages: [['', 'Today'], ['/manage', 'Manage'], ['/calendar', 'Calendar']], more: [] },
+  { path: '/nutrition', defaultPath: '/nutrition/data', label: 'Nutrition', icon: Utensils, tone: 'violet', description: 'Food diary and weekly analysis', pages: [['/data', 'Diary'], ['/charts', 'Week']] },
+  { path: '/finance', defaultPath: '/finance', label: 'Finance', icon: ChartNoAxesCombined, tone: 'green', description: 'Spending, budgets and savings', pages: [['', 'Overview'], ['/ledger', 'Ledger'], ['/rules', 'Rules']] },
+  { path: '/habits', defaultPath: '/habits', label: 'Habits', icon: ListChecks, tone: 'blue', description: 'Daily routines and progress', pages: [['', 'Today'], ['/manage', 'Manage'], ['/calendar', 'Calendar']] },
 ]
 
 export function workspaceFor(pathname) {
@@ -14,7 +16,7 @@ export function workspaceDestination(session, workspace) {
   const stored = session.get('workspace:' + workspace.path, workspace.defaultPath)
   if (typeof stored !== 'string') return workspace.defaultPath
   const path = stored.split('?')[0]
-  return [...workspace.pages, ...workspace.more].some(([suffix]) => workspace.path + suffix === path)
+  return workspace.pages.some(([suffix]) => workspace.path + suffix === path)
     ? stored : workspace.defaultPath
 }
 

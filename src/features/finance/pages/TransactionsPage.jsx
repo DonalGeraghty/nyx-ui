@@ -69,9 +69,7 @@ export default function TransactionsPage() {
     <main className="page finance-page">
 
       <section className="page-hero">
-        <p className="eyebrow">Finance &middot; transactions</p>
-        <h1>Ledger.</h1>
-        <p>Every row from the synced sheet, with the rule that interpreted it.</p>
+        <h1>Ledger</h1>
       </section>
       <section className="app-panel" aria-label="Transaction filters">
         <div className="form-actions finance-filters">
@@ -143,3 +141,4 @@ export default function TransactionsPage() {
     </main>
   )
 }
+

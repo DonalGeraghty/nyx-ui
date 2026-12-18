@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowUpRight, ChartNoAxesCombined, ListChecks, MessageCircle, Utensils } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, ChartNoAxesCombined, MessageCircle, Utensils } from 'lucide-react'
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import NyxMascot from '../components/NyxMascot'
@@ -10,11 +10,6 @@ import { useFoodConversation } from '../assistant/useFoodConversation'
 import './AssistantHome.css'
 
 const FinanceConversation = lazy(() => import('../features/finance/pages/AskPage'))
-const areas = [
-  { title: 'Nutrition', description: 'Food diary and weekly analysis', path: '/nutrition', icon: Utensils, tone: 'violet' },
-  { title: 'Finance', description: 'Spending, budgets and savings', path: '/finance', icon: ChartNoAxesCombined, tone: 'green' },
-  { title: 'Habits', description: 'Daily routines and progress', path: '/habits', icon: ListChecks, tone: 'blue' },
-]
 const topics = [{ id: 'food', label: 'Food', Icon: Utensils }, { id: 'finance', label: 'Finance', Icon: ChartNoAxesCombined }]
 
 export default function AssistantHome() {
@@ -72,7 +67,7 @@ export default function AssistantHome() {
       </header>
       {!conversing ? <>
         <nav className="assistant-areas" aria-label="Your workspaces">
-          {areas.map(({ title, description, path, icon: Icon, tone }) => (
+          {workspaces.map(({ label: title, description, path, icon: Icon, tone }) => (
             <Link className="assistant-area" key={path} to={workspaceDestination(session, workspaces.find(workspace => workspace.path === path))}>
               <span className={`assistant-area-icon is-${tone}`}><Icon size={25} strokeWidth={1.7} aria-hidden="true" /></span>
               <span className="assistant-area-copy"><strong>{title}</strong><small>{description}</small></span>
