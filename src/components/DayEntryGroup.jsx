@@ -29,11 +29,13 @@ function DayEntryGroup({
   onDelete,
 }) {
   const entryLabel = group.totals.meals === 1 ? 'entry' : 'entries'
+  const now = new Date()
+  const isToday = group.key === localDateKey(now)
 
   return (
-    <section className="data-day-group" aria-labelledby={`day-${group.key}`}>
+    <section className={`data-day-group${isToday ? " is-today" : ""}`} aria-labelledby={`day-${group.key}`}>
       <header className="data-day-heading">
-        <h2 id={`day-${group.key}`}>{dayHeading(group.date)}</h2>
+        <h2 id={`day-${group.key}`}><time dateTime={group.key}>{dayHeading(group.date, now)}</time></h2>
         <p>
           {group.totals.meals} {entryLabel}
           <span aria-hidden="true"> · </span>
@@ -72,3 +74,4 @@ function DayEntryGroup({
 }
 
 export default DayEntryGroup
+

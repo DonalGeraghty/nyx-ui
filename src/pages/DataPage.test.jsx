@@ -121,6 +121,11 @@ describe('DataPage weekly history', () => {
     )
 
     expect(await screen.findByRole('heading', { name: /Tuesday, 28 July/ })).toBeInTheDocument()
+    const tuesday = screen.getByRole('region', { name: /Tuesday, 28 July/ })
+    const monday = screen.getByRole('region', { name: 'Monday, 27 July' })
+    expect(tuesday.querySelector('time')).toHaveAttribute('datetime', '2026-07-28')
+    expect(monday.querySelector('time')).toHaveAttribute('datetime', '2026-07-27')
+    expect(tuesday).not.toHaveClass('is-today')
     expect(screen.getByRole('heading', { name: 'Monday, 27 July' })).toBeInTheDocument()
     expect(screen.getByText('3', { selector: '.data-period-summary strong' })).toBeInTheDocument()
     expect(screen.getByText('1,440 kcal')).toBeInTheDocument()
@@ -133,6 +138,16 @@ describe('DataPage weekly history', () => {
     const request = listMealsForPeriod.mock.calls[0][0]
     expect(localDateKey(request.start)).toBe('2026-07-27')
     expect(localDateKey(request.end)).toBe('2026-08-03')
+  })
+
+  it('visually distinguishes today from other recorded days', async () => {
+    listMealsForPeriod.mockResolvedValue(periodResponse([
+      apiEntry({ id: 'today', date: new Date(2026, 6, 29, 10), food: 'Toast', calories: 200, protein: 8 }),
+      apiEntry({ id: 'yesterday', date: new Date(2026, 6, 28, 10), food: 'Soup', calories: 300, protein: 12 }),
+    ]))
+    render(<MemoryRouter><DataPage /></MemoryRouter>)
+    expect(await screen.findByRole('region', { name: /Today · Wednesday, 29 July/ })).toHaveClass('is-today')
+    expect(screen.getByRole('region', { name: /Yesterday · Tuesday, 28 July/ })).not.toHaveClass('is-today')
   })
 
   it('moves backward in non-overlapping seven-day periods', async () => {
@@ -237,3 +252,4 @@ describe('DataPage weekly history', () => {
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:nutrition-export')
   })
 })
+
