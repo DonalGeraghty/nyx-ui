@@ -1,5 +1,6 @@
 import { useCallback } from 'react'
 import { useStoredState, useTabSession } from '../context/TabSessionContext.jsx'
+import { emitNyxMotion } from '../../../assistant/motion/registry'
 import { syncNow } from '../services/finance.js'
 
 const INITIAL_REFRESH = { phase: 'idle', version: 0, sync: null, error: null }
@@ -23,6 +24,7 @@ export function useFinanceRefresh() {
       .then(({ sync }) => {
         if (controller.signal.aborted) return null
         setState((current) => ({ phase: 'done', version: current.version + 1, sync, error: null }))
+        emitNyxMotion(session, 'finance.refreshed')
         return { sync }
       })
       .catch((error) => {

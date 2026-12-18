@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useTabSession } from '../../finance/context/TabSessionContext'
+import { emitNyxMotion } from '../../../assistant/motion/registry'
 import { habitRequest } from '../services/habitApi.js'
 import { checkinKey, dateInTimezone, shiftDate } from '../services/habits.js'
 
 const emptyState = { habits: [], categories: [], groups: [], timezone: null, stats: {} }
 
 export default function useHabits(user, onUnauthorized) {
+  const session = useTabSession()
   const key = `nyx-habits-demo:${user.accountId}`
   const [state, setState] = useState(emptyState)
   const [checkins, setCheckins] = useState({})
@@ -83,9 +86,11 @@ export default function useHabits(user, onUnauthorized) {
         liveData.current = next
         setState(next.state)
         setCheckins(next.checkins)
+        if (next.result?.checkin?.completed) emitNyxMotion(session, 'habit.completed')
         return next.result
       }
       const result = await habitRequest(path, method, body)
+      if (result.checkin?.completed) emitNyxMotion(session, 'habit.completed')
       if (result.checkin) setCheckins((current) => ({ ...current, [checkinKey(result.checkin.habit_id, result.checkin.date)]: result.checkin }))
       // A successful write is authoritative even if refreshing the view fails.
       try { await refresh() } catch (failure) { report(failure) }

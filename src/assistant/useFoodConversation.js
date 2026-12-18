@@ -1,4 +1,5 @@
 import { useStoredState, useTabSession } from '../features/finance/context/TabSessionContext'
+import { emitNyxMotion } from './motion/registry'
 import { startNyxActivity } from './activity'
 import { converseMeal, logMeal } from '../services/nutrition'
 import { createClientRequestId } from '../utils/clientRequestId'
@@ -70,6 +71,7 @@ export function useFoodConversation(logout) {
       if (!session.active) return
       setChat(state => ({ ...state, draft: null, history: [], savePending: false, error: '', messages: [...state.messages, { role: 'assistant', content: 'Meal logged successfully.', receipt: draft.analysis }] }))
       finish('saved')
+      emitNyxMotion(session, 'meal.logged')
     } catch (error) {
       if (!session.active) return
       if (error.status === 401) { logout(); return }

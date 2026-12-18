@@ -7,6 +7,8 @@ import { useTabSession } from '../features/finance/context/TabSessionContext'
 import { workspaces, workspaceDestination } from '../config/workspaces'
 import FoodConversation from '../assistant/FoodConversation'
 import { useFoodConversation } from '../assistant/useFoodConversation'
+import { emitNyxMotion } from '../assistant/motion/registry'
+import { beginWorkspaceTransition } from '../assistant/motion/NavigationMotion'
 import './AssistantHome.css'
 
 const FinanceConversation = lazy(() => import('../features/finance/pages/AskPage'))
@@ -29,8 +31,8 @@ export default function AssistantHome() {
   const [composerFocused, setComposerFocused] = useState(false)
   const captureMascot = () => { previousMascot.current = rootRef.current?.querySelector('.nyx-mascot--presence')?.getBoundingClientRect() }
   const selectTopic = id => { setComposerFocused(false); captureMascot(); setParams({ ask: id }, { replace: true }) }
-  const close = () => { setComposerFocused(false); captureMascot(); setParams({}, { replace: true }) }
-  const open = () => { captureMascot(); setParams({ ask: 'choose' }) }
+  const close = () => { emitNyxMotion(session, 'home.returning'); setComposerFocused(false); captureMascot(); setParams({}, { replace: true }) }
+  const open = () => { emitNyxMotion(session, 'assistant.opening'); captureMascot(); setParams({ ask: 'choose' }) }
   useLayoutEffect(() => {
     const from = previousMascot.current
     previousMascot.current = null
@@ -40,7 +42,7 @@ export default function AssistantHome() {
     if (!to.width || !from.width) return
     const x = from.left + from.width / 2 - to.left - to.width / 2
     const y = from.top + from.height / 2 - to.top - to.height / 2
-    const motion = mascot.animate([{ transform: `translate(${x}px, ${y}px) scale(${from.width / to.width})` }, { transform: 'none' }], { duration: 360, easing: 'cubic-bezier(.2,.8,.2,1)' })
+    const motion = mascot.animate([{ transform: `translate(${x}px, ${y}px) scale(${from.width / to.width})` }, { transform: 'none' }], { duration: 280, easing: 'cubic-bezier(.2,.8,.2,1)' })
     return () => motion.cancel()
   }, [topic])
   useEffect(() => {
@@ -79,7 +81,7 @@ export default function AssistantHome() {
       {!conversing ? <>
         <nav className="assistant-areas" aria-label="Your workspaces">
           {workspaces.map(({ label: title, description, path, icon: Icon, tone }) => (
-            <Link className="assistant-area" key={path} to={workspaceDestination(session, workspaces.find(workspace => workspace.path === path))}>
+            <Link className="assistant-area" key={path} onClick={event => beginWorkspaceTransition(session, event, rootRef.current?.querySelector('.nyx-mascot--presence'))} to={workspaceDestination(session, workspaces.find(workspace => workspace.path === path))}>
               <span className={`assistant-area-icon is-${tone}`}><Icon size={25} strokeWidth={1.7} aria-hidden="true" /></span>
               <span className="assistant-area-copy"><strong>{title}</strong><small>{description}</small></span>
             </Link>
