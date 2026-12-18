@@ -1,5 +1,6 @@
 import { ArrowUpRight, ChartNoAxesCombined, ListChecks, MessageCircle, Utensils } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import NyxMascot from '../components/NyxMascot'
 import { useTabSession } from '../features/finance/context/TabSessionContext'
 import { workspaces, workspaceDestination } from '../config/workspaces'
 
@@ -14,7 +15,7 @@ export default function AssistantHome() {
   return (
     <main className="assistant-home">
       <header className="assistant-identity">
-        <img src="/icons/nyx-512.png" alt="" width="144" height="144" />
+        <NyxMascot announce />
         <h1>Nyx</h1>
       </header>
       <nav className="assistant-areas" aria-label="Your workspaces">

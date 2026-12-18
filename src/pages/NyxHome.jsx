@@ -1,5 +1,7 @@
-import { useTabScroll } from '../features/finance/context/TabSessionContext'
+import { useTabScroll, useTabSession } from '../features/finance/context/TabSessionContext'
 import { useState } from 'react'
+import NyxMascot from '../components/NyxMascot'
+import { startNyxActivity } from '../assistant/activity'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { analyzeMeal, logMeal } from '../services/nutrition'
@@ -7,6 +9,7 @@ import { aiRequestError } from '../utils/aiErrors'
 
 function NyxHome() {
   useTabScroll('nutrition-log')
+  const session = useTabSession()
   const { user, logout } = useAuth()
   const demo = user?.isDemo || user?.isJanusDemo
   const [message, setMessage] = useState('')
@@ -31,11 +34,13 @@ function NyxHome() {
     setNotice('')
     setAnalysis(null)
     setLogged(false)
+    const finishActivity = startNyxActivity(session)
     try {
       const result = await analyzeMeal(submittedMessage)
       setAnalysis(result)
       setSourceMessage(submittedMessage)
       setMessage('')
+      finishActivity(true)
     } catch (requestError) {
       if (!handleUnauthorized(requestError)) {
         const errorDetails = aiRequestError(
@@ -47,6 +52,7 @@ function NyxHome() {
         setShowAISettingsLink(errorDetails.showAccountLink)
       }
     } finally {
+      finishActivity()
       setBusy('')
     }
   }
@@ -87,7 +93,7 @@ function NyxHome() {
     <main className="hub-page nyx-home">
       <div className="hub-inner">
         <header className="food-log-hero">
-          <h1 className="hub-title">Food log.</h1>
+          <div className="nyx-mascot-heading"><NyxMascot size={48} /><h1 className="hub-title">Food log.</h1></div>
           <p>
             Describe a meal for Nyx to estimate. Review the result before saving.
           </p>
