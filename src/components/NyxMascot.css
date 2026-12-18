@@ -194,16 +194,20 @@
 .nyx-eye--left { clip-path: ellipse(9% 5.5% at 61% 53%); }
 .nyx-eye--right { clip-path: ellipse(6.7% 5.5% at 82% 53%); }
 .nyx-smile {
-  top: 50%;
-  width: 12%;
-  height: 7%;
-  border: max(1px, .1em) solid #f1d8ff;
-  border-bottom: 0;
-  border-radius: 55% 55% 0 0;
-  box-shadow: 0 -2px 6px #b65bfa80;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transition: opacity 120ms ease-out;
 }
-.nyx-smile--left { left: 55%; transform: rotate(12deg); }
-.nyx-smile--right { left: 76%; transform: rotate(-12deg); }
+.nyx-eye-cover { transition: opacity 120ms ease-out; }
+/* Cover the neutral eyes and their glow when switching to the happy expression. */
+.nyx-mascot:is([data-nyx-reaction='awakening'], [data-nyx-reaction='satisfaction'], [data-nyx-reaction='curiosity']) .nyx-eye-cover,
+.nyx-departure .nyx-eye-cover {
+  background: radial-gradient(ellipse 14% 11% at 61% 53%, #05020a 78%, transparent 100%),
+              radial-gradient(ellipse 9% 10% at 81.5% 53%, #05020a 75%, transparent 100%);
+}
 .nyx-mascot[data-nyx-gaze='true'] .nyx-eye-cover,
 .nyx-mascot[data-nyx-gaze='true'] .nyx-eye { opacity: 1; }
 .nyx-mascot:is([data-nyx-reaction='awakening'], [data-nyx-reaction='satisfaction'], [data-nyx-reaction='curiosity']) .nyx-eye-cover,
@@ -226,7 +230,7 @@
 @keyframes nyx-ripple { 0% { opacity: .7; transform: scale(.75); } 100% { opacity: 0; transform: scale(1.2); } }
 .nyx-mascot[data-nyx-hidden='true'] *, .nyx-mascot[data-nyx-hidden='true']::before { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) {
-  .nyx-mascot-touch, .nyx-eye, .nyx-face::after { animation: none !important; transition: none !important; transform: none !important; }
+  .nyx-mascot-touch, .nyx-eye, .nyx-eye-cover, .nyx-smile, .nyx-face::after { animation: none !important; transition: none !important; transform: none !important; }
   .nyx-face::after { display: none; }
   .nyx-mascot[data-nyx-gaze='true'] .nyx-eye-cover, .nyx-mascot[data-nyx-gaze='true'] .nyx-eye { opacity: 0; }
 }
