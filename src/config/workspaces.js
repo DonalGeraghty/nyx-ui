@@ -3,9 +3,9 @@ import { ChartNoAxesCombined, ListChecks, Utensils } from 'lucide-react'
 // Canonical workspace routes. The last visited view is UI state only and lives
 // in the current authenticated tab session, not in persistent account data.
 export const workspaces = [
-  { path: '/nutrition', defaultPath: '/nutrition/data', label: 'Nutrition', icon: Utensils, tone: 'violet', description: 'Food diary and weekly analysis', pages: [['/data', 'Diary'], ['/charts', 'Week']] },
-  { path: '/finance', defaultPath: '/finance', label: 'Finance', icon: ChartNoAxesCombined, tone: 'green', description: 'Spending, budgets and savings', pages: [['', 'Overview'], ['/ledger', 'Ledger']] },
-  { path: '/habits', defaultPath: '/habits', label: 'Habits', icon: ListChecks, tone: 'blue', description: 'Daily routines and progress', pages: [['', 'Today'], ['/manage', 'Manage'], ['/calendar', 'Calendar']] },
+  { id: 'nutrition', path: '/nutrition', defaultPath: '/nutrition/data', label: 'Nutrition', icon: Utensils, tone: 'violet', description: 'Food diary and weekly analysis', pages: [['/data', 'Diary'], ['/charts', 'Week']] },
+  { id: 'finance', path: '/finance', defaultPath: '/finance', label: 'Finance', icon: ChartNoAxesCombined, tone: 'green', description: 'Spending, budgets and savings', pages: [['', 'Overview'], ['/ledger', 'Ledger']] },
+  { id: 'habits', path: '/habits', defaultPath: '/habits', label: 'Habits', icon: ListChecks, tone: 'blue', description: 'Daily routines and progress', pages: [['', 'Today'], ['/manage', 'Manage'], ['/calendar', 'Calendar']] },
 ]
 
 export function workspaceFor(pathname) {
@@ -20,3 +20,15 @@ export function workspaceDestination(session, workspace) {
     ? stored : workspace.defaultPath
 }
 
+
+export function isWorkspaceEnabled(user, id) {
+  return user?.workspacePreferences?.[id] !== false
+}
+
+export function enabledWorkspaces(user) {
+  return workspaces.filter(({ id }) => isWorkspaceEnabled(user, id))
+}
+
+export function normalizeWorkspacePreferences(preferences) {
+  return Object.fromEntries(workspaces.map(({ id }) => [id, preferences?.[id] !== false]))
+}

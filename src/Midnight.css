@@ -389,3 +389,15 @@
 .midnight .account-finance-links a { display: flex; justify-content: space-between; align-items: center; min-height: 44px; color: var(--text); text-decoration: none; padding-block: .4rem; border-bottom: 1px solid var(--border); }
 .midnight .account-finance-links a svg { color: var(--muted); }
 .midnight .account-finance-links a:hover { color: var(--accent); }
+
+/* Account workspace visibility switches */
+.midnight .workspace-preferences { display: grid; }
+.midnight .workspace-preference { display: flex; align-items: center; gap: .75rem; min-height: 52px; border-bottom: 1px solid var(--border); cursor: pointer; }
+.midnight .workspace-preference-icon { display: grid; place-items: center; width: 30px; color: var(--muted); }
+.midnight .workspace-preference input { appearance: none; flex: 0 0 auto; margin: 0 0 0 auto; width: 44px; height: 26px; border: 1px solid var(--border); border-radius: 999px; background: #333; position: relative; cursor: pointer; transition: background .16s ease; }
+.midnight .workspace-preference input::after { content: ''; position: absolute; width: 18px; height: 18px; top: 3px; left: 3px; border-radius: 50%; background: #eee; transition: transform .16s ease; }
+.midnight .workspace-preference input:checked { background: #7553c9; }
+.midnight .workspace-preference input:checked::after { transform: translateX(18px); }
+.midnight .workspace-preference input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.midnight .workspace-preference input:disabled { opacity: .6; cursor: wait; }
+@media (prefers-reduced-motion: reduce) { .midnight .workspace-preference input, .midnight .workspace-preference input::after { transition: none; } }
