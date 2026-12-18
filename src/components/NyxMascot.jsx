@@ -8,14 +8,16 @@ const descriptions = {
   responding: 'Nyx has a response ready.',
 }
 
-export default function NyxMascot({ size = 144, announce = false }) {
+export default function NyxMascot({ size = 144, announce = false, presence = false }) {
   const [activity] = useTabState(NYX_ACTIVITY_KEY, EMPTY_NYX_ACTIVITY)
   const state = nyxActivityState(activity)
 
   return (
-    <span className="nyx-mascot" data-nyx-state={state} style={{ width: size, height: size }}>
+    <span className={`nyx-mascot${presence ? ' nyx-mascot--presence' : ''}`} data-nyx-state={state} style={presence ? undefined : { width: size, height: size }}>
+      {presence && <span className="nyx-presence-energy" aria-hidden="true"><i /><i /><i /><i /></span>}
       <img src="/icons/nyx-512.png" alt="" width={size} height={size} />
       {announce && <span className="visually-hidden" aria-live="polite">{descriptions[state]}</span>}
     </span>
   )
 }
+

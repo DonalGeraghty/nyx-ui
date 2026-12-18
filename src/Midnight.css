@@ -93,7 +93,8 @@
 .midnight > .assistant-home {
   width: min(calc(100% - 2rem), 34rem);
   margin-inline: auto;
-  min-height: calc(100dvh - 4.25rem);
+  background: var(--background);
+  min-height: calc(100dvh - 3.75rem);
   display: flex;
   flex-direction: column;
   padding: 0 0 calc(1.25rem + env(safe-area-inset-bottom));
@@ -101,14 +102,8 @@
 .assistant-identity {
   display: grid;
   justify-items: center;
-  gap: 1rem;
-  padding: clamp(2.5rem, 8vh, 5rem) 0 clamp(2rem, 5vh, 3.5rem);
-}
-.assistant-identity img {
-  width: 144px;
-  height: 144px;
-  object-fit: cover;
-  border-radius: 36%;
+  gap: .35rem;
+  padding: clamp(1.25rem, 5dvh, 3.75rem) 0 clamp(1.25rem, 4dvh, 3rem);
 }
 .assistant-identity h1 { margin: 0; font-size: 1.75rem; font-weight: 550; letter-spacing: -.025em; }
 .assistant-areas { display: grid; gap: .35rem; }
@@ -139,26 +134,61 @@
 .assistant-area-copy strong { font-size: 1.15rem; font-weight: 550; letter-spacing: -.015em; }
 .assistant-area-copy small { color: var(--muted); font-size: .86rem; line-height: 1.4; }
 .assistant-area-arrow { color: var(--muted); }
-.assistant-ask { margin-top: auto; padding-top: 2.5rem; }
-.assistant-ask summary {
+.assistant-ask { margin-top: auto; padding-top: 1.5rem; }
+.assistant-ask-trigger {
   display: flex;
+  width: 100%;
   align-items: center;
   gap: .8rem;
   min-height: 52px;
   padding: .85rem 1rem;
-  border: 1px solid var(--border);
-  border-radius: 22px;
+  border: 0;
+  border-radius: 999px;
   background: var(--surface-raised);
-  list-style: none;
+  color: var(--text);
+  text-align: left;
   cursor: pointer;
 }
-.assistant-ask summary::-webkit-details-marker { display: none; }
-.assistant-ask summary > span { flex: 1; }
-.assistant-ask summary > svg:first-child { color: var(--accent); }
-.assistant-ask[open] summary > svg:last-child { transform: rotate(90deg); }
-.assistant-ask-options { display: grid; gap: .3rem; padding: .5rem; }
-.assistant-ask-options a { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: .85rem; border-radius: 12px; text-decoration: none; }
-.assistant-ask-options a:hover { background: var(--surface); }
+.assistant-ask-trigger > span { flex: 1; }
+.assistant-ask-trigger > svg:first-child { color: var(--muted); }
+.assistant-ask-trigger:hover { background: #37333e; }
+/* Native modal lives in the top layer; opening it never pushes content below
+   the viewport. The inner sheet scrolls on short screens or in landscape. */
+.assistant-ask-dialog {
+  position: fixed;
+  inset: auto 0 0;
+  margin: 0 auto;
+  width: min(100%, 34rem);
+  max-width: 100%;
+  max-height: calc(100dvh - env(safe-area-inset-top) - .75rem);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.assistant-ask-dialog::backdrop { background: #0009; }
+.assistant-ask-sheet {
+  padding: 1rem max(1rem, env(safe-area-inset-right)) calc(1.25rem + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  border: 1px solid var(--border);
+  border-bottom: 0;
+  border-radius: 24px 24px 0 0;
+  background: var(--surface);
+}
+.assistant-ask-dialog[open] { animation: assistant-sheet-enter .2s ease-out; }
+.assistant-ask-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .5rem; }
+.assistant-ask-heading h2 { font-size: 1.2rem; font-weight: 550; margin: 0; }
+.assistant-ask-heading button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; }
+.assistant-ask-heading button:hover { background: var(--surface-raised); color: var(--text); }
+.assistant-ask-options { display: grid; gap: .35rem; }
+.assistant-ask-options a { display: flex; align-items: center; gap: .8rem; min-height: 56px; padding: .85rem; border-radius: 12px; background: var(--surface-raised); text-decoration: none; }
+.assistant-ask-options a span { flex: 1; }
+.assistant-ask-options a svg:first-child { color: var(--accent); flex: none; }
+.assistant-ask-options a svg:last-child { color: var(--muted); flex: none; }
+.assistant-ask-options a:hover { background: #37333e; }
+@keyframes assistant-sheet-enter { from { transform: translateY(16px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .assistant-ask-dialog[open] { animation: none; } }
 
 /* Compact page titles, flat sections and consistent controls. */
 .midnight .content-page { padding: clamp(1.5rem, 4vw, 2.75rem) 1rem 5rem; }
@@ -346,9 +376,6 @@
 .assistant-area-icon.is-green,
 .assistant-area-icon.is-blue { background: transparent; width: 2.8rem; height: 2.8rem; border-radius: 0; }
 .assistant-area-copy strong { font-weight: 500; font-size: 1.18rem; }
-.assistant-identity img { border-radius: 36%; }
-.assistant-ask summary { border: 0; border-radius: 999px; }
-.assistant-ask summary svg:first-child { color: var(--muted); }
 
 .midnight .data-page-heading { align-items: center; }
 .midnight .data-page-heading h1 { margin: 0; }
@@ -399,3 +426,4 @@
   .diary-row-totals { font-size: .84rem; }
   .diary-row-actions summary { padding-inline: .2rem; min-width: 40px; }
 }
+

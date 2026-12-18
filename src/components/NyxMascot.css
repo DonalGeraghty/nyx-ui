@@ -76,3 +76,75 @@
   .nyx-mascot[data-nyx-state='thinking']::before { opacity: .36; }
   .nyx-mascot[data-nyx-state='responding']::before { opacity: .26; }
 }
+
+
+/* The home presence is light, not an app-icon tile. Blend the original
+   luminous artwork into Midnight and let the soft edge disappear into it. */
+.nyx-mascot--presence {
+  width: clamp(148px, 42vw, 210px);
+  aspect-ratio: 1;
+  isolation: isolate;
+  mix-blend-mode: screen;
+  --nyx-period: 7s;
+}
+.nyx-mascot--presence::before {
+  z-index: 0;
+  inset: 12%;
+  background: radial-gradient(ellipse, #9b42ee50 0%, #6822dd20 38%, transparent 72%);
+  filter: blur(20px);
+  animation: nyx-presence-halo var(--nyx-period) ease-in-out infinite;
+}
+.nyx-mascot--presence > img {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 0;
+  mask-image: radial-gradient(ellipse closest-side, #000 65%, #000e 78%, #0008 91%, transparent 100%);
+  animation: nyx-presence-float var(--nyx-period) ease-in-out infinite;
+  will-change: transform;
+}
+.nyx-presence-energy {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.nyx-presence-energy i {
+  position: absolute;
+  z-index: 2;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #d3a6ff;
+  box-shadow: 0 0 8px 2px #a44af4;
+  animation: nyx-presence-mote 7s ease-in-out infinite;
+}
+.nyx-presence-energy i:nth-child(1) { left: 13%; top: 31%; animation-delay: -1s; }
+.nyx-presence-energy i:nth-child(2) { left: 83%; top: 20%; animation-delay: -4s; }
+.nyx-presence-energy i:nth-child(3) { left: 76%; top: 79%; animation-delay: -2s; }
+.nyx-presence-energy i:nth-child(4) { left: 25%; top: 87%; animation-delay: -6s; }
+.nyx-mascot--presence[data-nyx-state='thinking'] { --nyx-period: 2.4s; }
+.nyx-mascot--presence[data-nyx-state='responding'] { --nyx-period: 1.8s; }
+.nyx-mascot--presence[data-nyx-state] > img { animation: nyx-presence-float var(--nyx-period) ease-in-out infinite; }
+.nyx-mascot--presence[data-nyx-state]::before { animation: nyx-presence-halo var(--nyx-period) ease-in-out infinite; }
+.nyx-mascot--presence[data-nyx-state='thinking']::before,
+.nyx-mascot--presence[data-nyx-state='responding']::before { background: radial-gradient(ellipse, #ad64ff90, #6822dd30 40%, transparent 72%); }
+@keyframes nyx-presence-float {
+  0%, 100% { transform: translateY(3px) rotate(-2deg) scale(.99); filter: brightness(.97); }
+  50% { transform: translateY(-9px) rotate(2deg) scale(1.035); filter: brightness(1.12); }
+}
+@keyframes nyx-presence-halo {
+  0%, 100% { transform: scale(.88); opacity: .48; }
+  50% { transform: scale(1.15); opacity: .9; }
+}
+@keyframes nyx-presence-mote {
+  0%, 100% { transform: translate(0, 7px) scale(.45); opacity: .12; }
+  45% { transform: translate(5px, -8px) scale(1); opacity: .85; }
+  75% { opacity: .35; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nyx-mascot--presence > img, .nyx-mascot--presence::before, .nyx-presence-energy i { animation: none !important; }
+  .nyx-mascot--presence::before { opacity: .65; }
+  .nyx-presence-energy i { opacity: .35; }
+}
