@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { ArrowLeft, Ellipsis, Settings } from 'lucide-react'
-import { BrowserRouter, Link, Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom'
+import { BrowserRouter, Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import LoginSplash from './pages/LoginSplash'
 import NyxHome from './pages/NyxHome'
 import AssistantHome from './pages/AssistantHome'
@@ -8,7 +8,7 @@ import { AuthProvider, useAuth } from './context/AuthContext'
 import { TabSessionProvider, useTabSession } from './features/finance/context/TabSessionContext'
 import { FinanceRefreshButton, FinanceRefreshNotice } from './features/finance/components/FinanceRefresh'
 import { useFinanceRefresh } from './features/finance/hooks/useFinanceRefresh'
-import { workspaces, workspaceFor, workspaceDestination } from './config/workspaces'
+import { workspaceFor } from './config/workspaces'
 import './features/finance/finance.css'
 
 const DataPage = lazy(() => import('./pages/DataPage'))
@@ -58,17 +58,8 @@ function AppNavigation() {
   return <header className={`workspace-header${home ? ' is-home' : ''}`}>
     <div className="workspace-header-main">
       {!home && <NavLink className="workspace-brand" to="/" aria-label="Nyx home"><ArrowLeft size={22} aria-hidden="true" /></NavLink>}
-      {!home && <nav className="workspace-areas" aria-label="Primary navigation">
-        {workspaces.map(workspace => (
-          <Link key={workspace.path} to={area?.path === workspace.path ? pathname + search : workspaceDestination(session, workspace)}
-            aria-current={area?.path === workspace.path ? 'location' : undefined}
-            className={area?.path === workspace.path ? 'active' : undefined}>
-            {workspace.label}
-          </Link>
-        ))}
-        <NavLink className="workspace-account" to="/account" aria-label="Account" title="Settings"><Settings size={20} aria-hidden="true" /></NavLink>
-      </nav>}
-      {home && <NavLink className="workspace-settings" to="/account" aria-label="Account" title="Settings"><Settings size={21} aria-hidden="true" /></NavLink>}
+      {!home && <span className="workspace-home-label">{area?.label || (pathname === '/account' ? 'Account' : '')}</span>}
+      {pathname !== '/account' && <NavLink className="workspace-settings" to="/account" aria-label="Account" title="Settings"><Settings size={21} aria-hidden="true" /></NavLink>}
     </div>
     {area && <nav className={`workspace-pages${financeToolbar ? ' workspace-finance-pages' : ''}`} aria-label={area.label + ' navigation'}>
       <div className="workspace-main-tabs">{renderLinks(area.pages)}</div>
@@ -159,3 +150,4 @@ export default function App() {
     </BrowserRouter>
   </AuthProvider>
 }
+

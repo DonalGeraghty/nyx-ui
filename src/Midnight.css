@@ -30,22 +30,22 @@
 .midnight .workspace-header-main {
   width: min(calc(100% - 2rem), 76rem);
   min-height: 4.25rem;
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
   align-items: center;
 }
 .midnight .workspace-brand {
-  font-size: 1.05rem;
-  letter-spacing: -.025em;
-  font-weight: 600;
-  gap: .75rem;
+  grid-column: 1;
+  grid-row: 1;
+  width: 44px;
+  justify-content: center;
 }
-.midnight .workspace-brand img { border: 0; border-radius: 12px; }
-.midnight .workspace-brand span { display: inline; }
-.midnight .workspace-home-label { color: var(--muted); font-size: .92rem; }
+.midnight .workspace-home-label { grid-column: 2; grid-row: 1; text-align: center; color: var(--muted); font-size: .92rem; font-weight: 500; }
 .midnight .workspace-settings {
   display: grid;
   place-items: center;
+  grid-column: 3;
+  grid-row: 1;
   width: 44px;
   height: 44px;
   border-radius: 16px;
@@ -54,26 +54,6 @@
   text-decoration: none;
 }
 .midnight .workspace-settings:hover { background: #37333e; }
-.midnight .workspace-areas {
-  display: flex;
-  width: min(calc(100% - 2rem), 76rem);
-  margin: 0 auto;
-  gap: .3rem;
-  padding: .2rem 0 .45rem;
-  overflow-x: auto;
-  scrollbar-width: thin;
-}
-.midnight .workspace-areas a {
-  gap: .45rem;
-  padding: .55rem .85rem;
-  border: 0;
-  border-radius: 999px;
-  font-size: .88rem;
-  min-height: 44px;
-}
-.midnight .workspace-areas a.active { background: #30263e; color: var(--accent); }
-.midnight .workspace-areas .workspace-account { margin-left: auto; width: auto; }
-.midnight .workspace-account span { display: inline; }
 .midnight .workspace-pages {
   width: min(calc(100% - 2rem), 76rem);
   justify-content: flex-start;
@@ -305,9 +285,7 @@
 .login-splash-submit:not(:disabled) { background: var(--accent); color: #20172b; border: 0; border-radius: 999px; }
 .login-splash-input { background: var(--surface-raised); border-radius: 12px; }
 @media (max-width: 600px) {
-  .midnight .workspace-header-main, .midnight .workspace-areas, .midnight .workspace-pages { width: calc(100% - 1.5rem); }
-  .midnight .workspace-areas a { padding-inline: .55rem; font-size: .8rem; }
-  .midnight .workspace-areas .workspace-account { margin-left: 0; }
+  .midnight .workspace-header-main, .midnight .workspace-pages { width: calc(100% - 1.5rem); }
   .midnight .workspace-pages a { padding-inline: .6rem; }
   .midnight .content-inner { width: 100%; }
   .midnight .hub-inner { width: calc(100% - 2rem); }
@@ -321,7 +299,6 @@
 @media (max-width: 360px) {
   .assistant-area { gap: .65rem; }
   .assistant-area-copy small { font-size: .8rem; }
-  .midnight .workspace-areas svg { display: none; }
 }
 
 .midnight .feature-finance .rules-page .rules-hero { padding: 1.9rem 0 1.35rem; }
@@ -343,14 +320,8 @@
   .midnight .data-col-time, .midnight .data-col-number, .midnight .data-col-action { width: auto; }
 }
 
-/* Quiet mode: one compact workspace strip, native disclosure menus and flat logs. */
+/* Quiet mode: compact workspace header, native disclosure menus and flat logs. */
 .midnight .workspace-header-main { gap: .75rem; min-height: 3.75rem; }
-.midnight .workspace-header.is-home .workspace-header-main { justify-content: flex-end; }
-.midnight .workspace-header-main .workspace-brand { flex: 0 0 44px; justify-content: center; }
-.midnight .workspace-header-main .workspace-areas { flex: 1; width: auto; margin: 0; padding: 0; gap: .15rem; align-items: center; }
-.midnight .workspace-header-main .workspace-areas a { font-size: .88rem; font-weight: 500; border-radius: 12px; }
-.midnight .workspace-header-main .workspace-areas a.active { background: transparent; color: var(--accent); }
-.midnight .workspace-header-main .workspace-areas .workspace-account { margin-left: auto; min-width: 44px; padding: 0; }
 .midnight .workspace-header-main .workspace-account svg { display: block; }
 .midnight .workspace-settings { background: transparent; border-radius: 50%; }
 .midnight .workspace-pages, .midnight .workspace-finance-pages { position: relative; overflow: visible; gap: .2rem; }
@@ -408,10 +379,6 @@
 @media (prefers-reduced-motion: reduce) { .midnight-skeleton i { animation: none; } }
 @media (max-width: 600px) {
   .midnight .workspace-header-main { width: calc(100% - 1rem); gap: .2rem; }
-  .midnight .workspace-header-main .workspace-brand { flex-basis: 38px; min-height: 44px; }
-  .midnight .workspace-header-main .workspace-areas { overflow: visible; }
-  .midnight .workspace-header-main .workspace-areas a { padding-inline: .45rem; font-size: .78rem; min-width: 0; }
-  .midnight .workspace-header-main .workspace-areas .workspace-account { flex: 0 0 38px; min-width: 38px; }
   .midnight .workspace-pages { width: calc(100% - 1.5rem); }
   .midnight .workspace-main-tabs { overflow-x: auto; }
   .midnight .workspace-pages a { padding-inline: .5rem; font-size: .8rem; }
