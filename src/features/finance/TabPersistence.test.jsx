@@ -7,13 +7,17 @@ import * as finance from './services/finance.js'
 import { getFinanceConnection } from './services/financeConnection.js'
 import * as rulesApi from './services/financeRules.js'
 import { ApiError } from './services/request.js'
+import { listMealsForPeriod } from '../../services/nutrition'
+import { habitRequest } from '../habits/services/habitApi.js'
 
-const { auth } = vi.hoisted(() => ({ auth: { user: { accountId: 'one' }, loading: false } }))
+const { auth } = vi.hoisted(() => ({ auth: { user: { accountId: 'one' }, loading: false, logout: vi.fn() } }))
 vi.mock('../../context/AuthContext.jsx', () => ({
   AuthProvider: ({ children }) => children,
   useAuth: () => auth,
   localJanusDemoEnabled: false,
 }))
+vi.mock('../../services/nutrition', async (original) => ({ ...await original(), listMealsForPeriod: vi.fn() }))
+vi.mock('../habits/services/habitApi.js', () => ({ habitRequest: vi.fn() }))
 vi.mock('../../pages/AccountPage.jsx', () => ({ default: () => <><p>Account settings</p><Link to="/finance/sheets">Google Sheets</Link></> }))
 vi.mock('./services/finance.js', async (original) => ({ ...await original(), financeChat: vi.fn(), getSummary: vi.fn(), getCashflow: vi.fn(), getSyncStatus: vi.fn(), getCashflowBreakdown: vi.fn(), getTransactions: vi.fn(), syncNow: vi.fn() }))
 vi.mock('./services/financeConnection.js', async (original) => ({ ...await original(), getFinanceConnection: vi.fn() }))
@@ -48,6 +52,8 @@ beforeEach(() => {
   vi.resetAllMocks()
   localStorage.clear()
   auth.user = { accountId: 'one' }
+  listMealsForPeriod.mockResolvedValue({ entries: [], pagination: { truncated: false } })
+  habitRequest.mockImplementation(async (path) => path.startsWith('/api/habit-checkins') ? { checkins: [] } : { habits: [], categories: [], groups: [], timezone: 'UTC', stats: {} })
   vi.spyOn(window, 'scrollTo').mockImplementation((_x, y) => { Object.defineProperty(window, 'scrollY', { configurable: true, value: y }) })
   Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 })
   HTMLDialogElement.prototype.showModal = function () { this.setAttribute('open', '') }
