@@ -8,6 +8,7 @@ import { TabSessionProvider, useTabSession } from './features/finance/context/Ta
 import { FinanceRefreshButton, FinanceRefreshNotice } from './features/finance/components/FinanceRefresh'
 import { useFinanceRefresh } from './features/finance/hooks/useFinanceRefresh'
 import { workspaceFor } from './config/workspaces'
+import NavigationMotion from './assistant/motion/NavigationMotion'
 import './features/finance/finance.css'
 
 const DataPage = lazy(() => import('./pages/DataPage'))
@@ -68,6 +69,7 @@ function AccountWorkspace({ accountId }) {
   return <TabSessionProvider key={accountId}>
     <div className="app midnight">
       <AppNavigation />
+      <NavigationMotion />
       <Suspense fallback={<div className="page-loading midnight-skeleton" role="status"><span>Loading page&hellip;</span><i aria-hidden="true" /><i aria-hidden="true" /></div>}>
         <Outlet />
       </Suspense>

@@ -1,4 +1,4 @@
-/* One portrait, three restrained visual states. No video or extra artwork. */
+/* Floating body and request activity are independent of transient expressions. */
 .nyx-mascot {
   display: inline-grid;
   place-items: center;
@@ -7,7 +7,7 @@
   vertical-align: middle;
   isolation: isolate;
 }
-.nyx-mascot > img {
+.nyx-mascot .nyx-portrait {
   display: block;
   width: 100%;
   height: 100%;
@@ -28,13 +28,13 @@
   pointer-events: none;
   animation: nyx-idle-glow 6s ease-in-out infinite;
 }
-.nyx-mascot[data-nyx-state='thinking'] > img {
+.nyx-mascot[data-nyx-state='thinking'] .nyx-portrait {
   animation: nyx-thinking-drift 2.4s ease-in-out infinite;
 }
 .nyx-mascot[data-nyx-state='thinking']::before {
   animation: nyx-thinking-glow 2.4s ease-in-out infinite;
 }
-.nyx-mascot[data-nyx-state='responding'] > img {
+.nyx-mascot[data-nyx-state='responding'] .nyx-portrait {
   animation: nyx-responding-pulse 1.6s ease-in-out infinite;
 }
 .nyx-mascot[data-nyx-state='responding']::before {
@@ -72,7 +72,7 @@
   70% { opacity: .23; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .nyx-mascot > img, .nyx-mascot::before { animation: none !important; }
+  .nyx-mascot .nyx-portrait, .nyx-mascot::before { animation: none !important; }
   .nyx-mascot[data-nyx-state='thinking']::before { opacity: .36; }
   .nyx-mascot[data-nyx-state='responding']::before { opacity: .26; }
 }
@@ -94,7 +94,7 @@
   filter: blur(20px);
   animation: nyx-presence-halo var(--nyx-period) ease-in-out infinite;
 }
-.nyx-mascot--presence > img {
+.nyx-mascot--presence .nyx-portrait {
   position: relative;
   z-index: 1;
   width: 100%;
@@ -126,7 +126,7 @@
 .nyx-presence-energy i:nth-child(4) { left: 25%; top: 87%; animation-delay: -6s; }
 .nyx-mascot--presence[data-nyx-state='thinking'] { --nyx-period: 2.4s; }
 .nyx-mascot--presence[data-nyx-state='responding'] { --nyx-period: 1.8s; }
-.nyx-mascot--presence[data-nyx-state] > img { animation: nyx-presence-float var(--nyx-period) ease-in-out infinite; }
+.nyx-mascot--presence[data-nyx-state] .nyx-portrait { animation: nyx-presence-float var(--nyx-period) ease-in-out infinite; }
 .nyx-mascot--presence[data-nyx-state]::before { animation: nyx-presence-halo var(--nyx-period) ease-in-out infinite; }
 .nyx-mascot--presence[data-nyx-state='thinking']::before,
 .nyx-mascot--presence[data-nyx-state='responding']::before { background: radial-gradient(ellipse, #ad64ff90, #6822dd30 40%, transparent 72%); }
@@ -144,7 +144,7 @@
   75% { opacity: .35; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .nyx-mascot--presence > img, .nyx-mascot--presence::before, .nyx-presence-energy i { animation: none !important; }
+  .nyx-mascot--presence .nyx-portrait, .nyx-mascot--presence::before, .nyx-presence-energy i { animation: none !important; }
   .nyx-mascot--presence::before { opacity: .65; }
   .nyx-presence-energy i { opacity: .35; }
 }
@@ -158,3 +158,75 @@
 
 .nyx-mascot--presence[data-nyx-state='listening'] { --nyx-period: 5s; }
 .nyx-mascot--presence[data-nyx-state='listening']::before { background: radial-gradient(ellipse, #b37aff80, #6822dd25 43%, transparent 72%); }
+
+.nyx-mascot-touch {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  position: relative;
+  z-index: 1;
+  border-radius: 50%;
+  transform: rotate(var(--nyx-tilt, 0deg));
+  transition: transform 220ms ease-out;
+}
+.nyx-mascot-touch:focus-visible { outline: 2px solid #bb8bfa; outline-offset: 3px; }
+.nyx-portrait { position: relative; display: block; width: 100%; aspect-ratio: 1; }
+.nyx-portrait > img { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: inherit; }
+.nyx-face { position: absolute; inset: 0; pointer-events: none; }
+.nyx-eye-cover, .nyx-eye, .nyx-smile { position: absolute; opacity: 0; }
+.nyx-eye-cover {
+  inset: 0;
+  background: radial-gradient(ellipse 14% 11% at 61% 53%, #05020a 60%, transparent 100%),
+              radial-gradient(ellipse 11% 11% at 82% 53%, #05020a 58%, transparent 100%);
+}
+.nyx-eye {
+  inset: 0;
+  background: url('/icons/nyx-512.png') center / 100% 100% no-repeat;
+  transform: translate(var(--nyx-gaze-x, 0%), var(--nyx-gaze-y, 0%));
+  transition: transform 220ms ease-out;
+}
+.nyx-eye--left { clip-path: ellipse(9% 5.5% at 61% 53%); }
+.nyx-eye--right { clip-path: ellipse(6.7% 5.5% at 82% 53%); }
+.nyx-smile {
+  top: 50%;
+  width: 12%;
+  height: 7%;
+  border: max(1px, .1em) solid #f1d8ff;
+  border-bottom: 0;
+  border-radius: 55% 55% 0 0;
+  box-shadow: 0 -2px 6px #b65bfa80;
+}
+.nyx-smile--left { left: 55%; transform: rotate(12deg); }
+.nyx-smile--right { left: 76%; transform: rotate(-12deg); }
+.nyx-mascot[data-nyx-gaze='true'] .nyx-eye-cover,
+.nyx-mascot[data-nyx-gaze='true'] .nyx-eye { opacity: 1; }
+.nyx-mascot:is([data-nyx-reaction='awakening'], [data-nyx-reaction='satisfaction'], [data-nyx-reaction='curiosity']) .nyx-eye-cover,
+.nyx-departure .nyx-eye-cover,
+.nyx-departure .nyx-smile,
+.nyx-mascot:is([data-nyx-reaction='awakening'], [data-nyx-reaction='satisfaction'], [data-nyx-reaction='curiosity']) .nyx-smile { opacity: 1; }
+.nyx-mascot[data-nyx-reaction='curiosity'] .nyx-mascot-touch { animation: nyx-curiosity 850ms ease-in-out; }
+.nyx-mascot[data-nyx-reaction='awakening'] .nyx-mascot-touch { animation: nyx-awaken 1500ms ease-in-out; }
+.nyx-mascot[data-nyx-reaction='shimmer'] .nyx-face::after {
+  content: ''; position: absolute; inset: 8%; border-radius: 50%;
+  background: radial-gradient(ellipse, #b881ff35, transparent 65%); animation: nyx-shimmer 1400ms ease-in-out;
+}
+.nyx-mascot[data-nyx-reaction='satisfaction'] .nyx-face::after {
+  content: ''; position: absolute; inset: 12%; border: 1px solid #d5a5ff;
+  border-radius: 50%; animation: nyx-ripple 1500ms ease-out both;
+}
+@keyframes nyx-curiosity { 0%, 100% { transform: rotate(0); } 45% { transform: rotate(-3deg) scale(1.015); } }
+@keyframes nyx-awaken { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-3px) scale(1.025); } }
+@keyframes nyx-shimmer { 0%, 100% { opacity: 0; transform: translateX(-8%); } 50% { opacity: 1; transform: translateX(8%); } }
+@keyframes nyx-ripple { 0% { opacity: .7; transform: scale(.75); } 100% { opacity: 0; transform: scale(1.2); } }
+.nyx-mascot[data-nyx-hidden='true'] *, .nyx-mascot[data-nyx-hidden='true']::before { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) {
+  .nyx-mascot-touch, .nyx-eye, .nyx-face::after { animation: none !important; transition: none !important; transform: none !important; }
+  .nyx-face::after { display: none; }
+  .nyx-mascot[data-nyx-gaze='true'] .nyx-eye-cover, .nyx-mascot[data-nyx-gaze='true'] .nyx-eye { opacity: 0; }
+}

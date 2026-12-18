@@ -39,7 +39,7 @@
 .assistant-topic-switch:not([open]) .assistant-topic-menu { display: none; }
 .assistant-topic-menu button { display: flex; align-items: center; gap: .55rem; min-height: 44px; padding: .35rem .65rem; border: 0; border-radius: 9px; background: transparent; color: var(--text); cursor: pointer; text-align: left; }
 .assistant-topic-menu button:hover, .assistant-topic-menu button[aria-pressed='true'] { background: #37333e; }
-.assistant-conversation, .assistant-finance-chat { flex: 1; min-height: 0; display: flex; flex-direction: column; min-width: 0; animation: assistant-conversation-in .22s ease-out; }
+.assistant-conversation, .assistant-finance-chat { flex: 1; min-height: 0; display: flex; flex-direction: column; min-width: 0; animation: assistant-conversation-in .28s cubic-bezier(.2,.8,.2,1); }
 .assistant-conversation-tools { display: flex; flex: none; justify-content: space-between; align-items: center; gap: .5rem; min-height: 44px; color: var(--muted); font-size: .79rem; }
 .assistant-conversation-tools button { display: grid; place-items: center; border: 0; background: transparent; color: var(--muted); cursor: pointer; min-width: 44px; min-height: 44px; border-radius: 50%; }
 .assistant-conversation-tools button:disabled { opacity: .35; cursor: default; }
@@ -79,7 +79,7 @@
 .midnight .assistant-finance-chat .ask-page.is-embedded .chat-log { flex: 1; min-height: 0; max-height: none; overscroll-behavior: contain; }
 .midnight .assistant-finance-chat .assistant-finance-privacy { flex: none; color: var(--muted); font-size: .7rem; margin: 0; padding: 0 0 .45rem; line-height: 1.35; }
 .midnight .assistant-finance-chat .finance-refresh-row { flex: none; }
-@keyframes assistant-conversation-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes assistant-conversation-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .assistant-conversation, .assistant-finance-chat { animation: none; } }
 
 /* The conversation owns the full height; its reset action sits in the header. */

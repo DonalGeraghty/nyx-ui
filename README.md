@@ -45,13 +45,14 @@ Open the Local Janus demo on the sign-in page. Demo data is temporary and extern
 
 - `src/App.jsx` — application routes and shared layout.
 - `src/context/AuthContext.jsx` — session state.
+- `src/assistant/motion/` — mobile-first navigation, mascot reactions and gaze. Add a reaction by registering its duration, priority and trigger in `registry.js`, styling it in `NyxMascot.css`, and emitting its event only after the relevant action succeeds. AI request activity takes precedence; reduced motion is supported.
 - `src/config/api.js` — shared API client.
 - `src/features/habits` and `src/features/finance` — feature modules.
 - `deploy/legacy-redirect` — redirect images for old frontend hosts.
 
 ## Deployment
 
-Nyx is built into a static Vite bundle served by nginx on Cloud Run, port 8080. [GitHub Actions](.github/workflows/deploy-gcp.yml) checks the frontend and legacy redirects, builds and pushes a Docker image to Artifact Registry, deploys to Cloud Run and checks `/health`.
+Nyx is built into a static Vite bundle served by nginx on Cloud Run, port 8080. [GitHub Actions](.github/workflows/deploy-gcp.yml) checks the frontend, cache headers and legacy redirects, builds and pushes a Docker image to Artifact Registry, deploys to Cloud Run and checks `/health`.
 
 The intended production deployment uses keyless Workload Identity Federation and a dedicated Nyx runtime identity. Set Actions variables:
 
@@ -62,7 +63,7 @@ The intended production deployment uses keyless Workload Identity Federation and
 | `CLOUD_RUN_SERVICE_ACCOUNT` | Dedicated frontend runtime identity |
 | `VITE_JANUS_API_URL` | Optional API origin override |
 
-The current workflow retains a legacy service-account-key fallback and a master branch trigger. Neither is part of the migrated main-branch deployment path; keep federation variables configured and do not restore persistent deployment keys.
+Production deploys from `main` using Workload Identity Federation. Keep federation variables configured; no persistent deployment keys are needed. Nyx checks release metadata when resumed and offers a refresh without discarding in-progress work.
 
 Legacy redirects are temporary HTTP 302 responses so cutovers can be reversed.
 
