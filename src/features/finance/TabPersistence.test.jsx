@@ -5,7 +5,6 @@ import App from '../../App.jsx'
 import { Link } from 'react-router-dom'
 import * as finance from './services/finance.js'
 import { getFinanceConnection } from './services/financeConnection.js'
-import * as rulesApi from './services/financeRules.js'
 import { ApiError } from './services/request.js'
 import { listMealsForPeriod } from '../../services/nutrition'
 import { habitRequest } from '../habits/services/habitApi.js'
@@ -21,9 +20,7 @@ vi.mock('../habits/services/habitApi.js', () => ({ habitRequest: vi.fn() }))
 vi.mock('../../pages/AccountPage.jsx', () => ({ default: () => <><p>Account settings</p><Link to="/finance/sheets">Google Sheets</Link></> }))
 vi.mock('./services/finance.js', async (original) => ({ ...await original(), financeChat: vi.fn(), getSummary: vi.fn(), getCashflow: vi.fn(), getSyncStatus: vi.fn(), getCashflowBreakdown: vi.fn(), getTransactions: vi.fn(), syncNow: vi.fn() }))
 vi.mock('./services/financeConnection.js', async (original) => ({ ...await original(), getFinanceConnection: vi.fn() }))
-vi.mock('./services/financeRules.js', async (original) => ({ ...await original(), listFinanceRules: vi.fn(), updateFinanceRule: vi.fn(), previewRulesImport: vi.fn(), commitRulesImport: vi.fn() }))
 const META = { snapshot_id: 'snapshot-one', rule_set_version: 1, fetched_at: '2026-11-25T10:00:00Z', provider: 'openai', model: 'example', coverage: { months: ['2026-10', '2026-11'] }, warnings: [] }
-const RULE = { rule_id: 'A1', name: 'Food', revision: 1, scope: 'janus', type: 'accounting', field: 'merchant', operator: 'equals', value: 'Shop', action: 'exclude', action_value: '', priority: 100, status: 'active' }
 const nav = label => within(screen.getByRole('navigation', { name: 'Finance navigation' })).getByRole('link', { name: label })
 const accountLink = () => screen.getByRole('link', { name: 'Account' })
 async function goHome(user) {
@@ -64,8 +61,6 @@ beforeEach(() => {
   getFinanceConnection.mockResolvedValue({ connection: { connected: false } })
   finance.getCashflowBreakdown.mockResolvedValue({ meta: META, cashflow: [{ month: '2026-10', items: [{ type: 'Expense', category: 'Food', amount_eur: '-100.00' }] }] })
   finance.getTransactions.mockImplementation(async ({ offset }) => ({ meta: META, total: 100, transactions: [{ row: offset, transaction_id: `T-${offset}`, description: 'Payment', derived: {} }] }))
-  rulesApi.listFinanceRules.mockResolvedValue({ rules: [RULE], rule_set_version: 1 })
-  rulesApi.updateFinanceRule.mockResolvedValue({})
 })
 afterEach(() => { cleanup(); vi.restoreAllMocks() })
 
@@ -128,11 +123,11 @@ it.each(['/finance/guide', '/instructions'])('redirects retired finance guide UR
   expect(screen.queryByRole('link', { name: 'Guide' })).not.toBeInTheDocument()
 })
 
-it('keeps three essential Finance tabs and opens Sheets through Settings', async () => {
+it('keeps two essential Finance tabs and opens Sheets through Settings', async () => {
   const user = userEvent.setup()
   open('/finance')
   const financeLinks = within(screen.getByRole('navigation', { name: 'Finance navigation' })).getAllByRole('link')
-  expect(financeLinks.map(link => link.textContent)).toEqual(['Overview', 'Ledger', 'Rules'])
+  expect(financeLinks.map(link => link.textContent)).toEqual(['Overview', 'Ledger'])
   expect(accountLink()).toHaveAttribute('href', '/account')
   await openAccount(user)
   await user.click(await screen.findByRole('link', { name: 'Google Sheets' }))
@@ -316,45 +311,6 @@ it('restores the Dashboard period and category drilldown after navigation', asyn
   expect(screen.getByLabelText('From (YYYY-MM)')).toHaveValue('2026-10')
   expect(finance.getCashflowBreakdown).toHaveBeenCalledTimes(2)
   await waitFor(() => expect(screen.getByRole('region', { name: /Cash flow waterfall/ }).scrollLeft).toBe(100))
-})
-
-it('requires a fresh CSV preview after rules change while away', async () => {
-  const preview = { changes: [], held: [], conflicts: [], rule_set_version: 1, would_be_version: 2 }
-  rulesApi.previewRulesImport.mockResolvedValueOnce(preview).mockResolvedValueOnce({ ...preview, rule_set_version: 2, would_be_version: 3 })
-  const user = userEvent.setup()
-  open('/finance/rules')
-  await screen.findByText('A1')
-  await user.upload(screen.getByLabelText('Import rules CSV file'), new File(['rule_id,scope\nA1,janus'], 'rules.csv', { type: 'text/csv' }))
-  await screen.findByRole('button', { name: 'Commit import' })
-  await openAsk(user)
-  rulesApi.listFinanceRules.mockResolvedValue({ rules: [RULE], rule_set_version: 2 })
-  await switchWorkspace(user, 'Finance')
-  await user.click(nav('Rules'))
-  await screen.findByText(/The rule set has changed since this preview/)
-  expect(screen.getByRole('button', { name: 'Commit import' })).toBeDisabled()
-  expect(rulesApi.commitRulesImport).not.toHaveBeenCalled()
-  await user.click(screen.getByRole('button', { name: 'Review saved CSV again' }))
-  await waitFor(() => expect(screen.getByRole('button', { name: 'Commit import' })).toBeEnabled())
-})
-
-it('retains rule drafts and their original revision across newer server data', async () => {
-  const user = userEvent.setup()
-  open('/finance/rules')
-  await screen.findByText('A1')
-  await user.type(screen.getByLabelText('Search'), 'Food')
-  await user.click(screen.getByRole('button', { name: 'Edit' }))
-  await user.clear(screen.getByLabelText('Name'))
-  await user.type(screen.getByLabelText('Name'), 'My draft')
-  // Browser navigation can leave a modal without discarding the edit.
-  act(() => { window.history.pushState({}, '', '/?ask=finance'); window.dispatchEvent(new PopStateEvent('popstate')) })
-  rulesApi.listFinanceRules.mockResolvedValue({ rules: [{ ...RULE, revision: 2 }], rule_set_version: 2 })
-  await switchWorkspace(user, 'Finance')
-  await user.click(nav('Rules'))
-  expect(screen.getByLabelText('Name')).toHaveValue('My draft')
-  await screen.findByText(/revision 2/)
-  await user.click(screen.getByRole('button', { name: 'Save rule' }))
-  await waitFor(() => expect(rulesApi.updateFinanceRule).toHaveBeenCalledWith('A1', expect.objectContaining({ name: 'My draft', revision: 1 })))
-  expect(screen.getByLabelText('Search')).toHaveValue('Food')
 })
 
 it('restores the saved page and inner scroll positions', async () => {

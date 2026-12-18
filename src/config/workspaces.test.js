@@ -11,7 +11,7 @@ describe('workspace navigation', () => {
     expect(workspaceDestination(withStored(), finance)).toBe('/finance')
   })
   it('restores a valid last-visited tab and its query parameters', () => {
-    expect(workspaceDestination(withStored('/finance/rules'), finance)).toBe('/finance/rules')
+    expect(workspaceDestination(withStored('/finance/rules'), finance)).toBe('/finance')
     expect(workspaceDestination(withStored('/nutrition/data?week=2026-07-20'), nutrition)).toBe('/nutrition/data?week=2026-07-20')
   })
   it('rejects invalid or cross-workspace destinations', () => {

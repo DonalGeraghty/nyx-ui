@@ -53,7 +53,7 @@
 .feature-finance .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 /* Data views use desktop width; reading and account forms stay comfortably bounded. */
-.feature-finance .finance-page:not(.ask-page), .feature-finance .rules-page { width: min(calc(100% - clamp(2rem, 5vw, 10rem)), 220rem); }
+.feature-finance .finance-page:not(.ask-page) { width: min(calc(100% - clamp(2rem, 5vw, 10rem)), 220rem); }
 .feature-finance .finance-table-scroll { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
 .feature-finance .finance-table td { overflow-wrap: anywhere; max-width: 26rem; }
 .feature-finance .finance-table th { white-space: nowrap; }
@@ -62,10 +62,9 @@
 @media (min-width: 100rem) {
   .feature-finance .finance-table { font-size: .95rem; }
   .feature-finance .finance-table th, .feature-finance .finance-table td { padding: .9rem 1rem; }
-  .feature-finance .rules-table { font-size: .95rem; }
 }
 @media (max-width: 42rem) {
-  .feature-finance .finance-page:not(.ask-page), .feature-finance .rules-page { width: calc(100% - 1rem); }
+  .feature-finance .finance-page:not(.ask-page) { width: calc(100% - 1rem); }
   .feature-finance .finance-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .feature-finance .finance-filters .period-picker { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); }
   .feature-finance .finance-filters input, .feature-finance .finance-filters select { width: 100%; min-width: 0; min-height: 2.75rem; font-size: 1rem; }

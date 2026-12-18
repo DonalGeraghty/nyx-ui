@@ -5,8 +5,7 @@ import LoginSplash from './pages/LoginSplash'
 import AssistantHome from './pages/AssistantHome'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { TabSessionProvider } from './context/TabSessionContext.jsx'
-import { FinanceRefreshButton, FinanceRefreshNotice } from './features/finance/components/FinanceRefresh'
-import { useFinanceRefresh } from './features/finance/hooks/useFinanceRefresh'
+import { FinanceRefreshButton } from './features/finance/components/FinanceRefresh'
 import NavigationMotion from './assistant/motion/NavigationMotion'
 import MotionOutlet from './assistant/motion/MotionOutlet'
 import './features/finance/finance.css'
@@ -17,14 +16,13 @@ const AccountPage = lazy(() => import('./pages/AccountPage'))
 const Habits = lazy(() => import('./features/habits/Habits'))
 const DashboardPage = lazy(() => import('./features/finance/pages/DashboardPage'))
 const TransactionsPage = lazy(() => import('./features/finance/pages/TransactionsPage'))
-const RulesPage = lazy(() => import('./features/finance/pages/RulesPage'))
 const SheetsPage = lazy(() => import('./features/finance/pages/SheetsPage'))
 
 const legacyRoutes = {
   '/data': '/nutrition/data',
   '/charts': '/nutrition/charts',
   '/transactions': '/finance/ledger',
-  '/rules': '/finance/rules',
+  '/rules': '/finance',
   '/instructions': '/finance',
   '/finance/guide': '/finance',
   '/budget': '/finance',
@@ -59,15 +57,12 @@ function ProtectedLayout() {
 function FinanceLayout() {
   const { user } = useAuth()
   const { pathname } = useLocation()
-  const refresh = useFinanceRefresh()
   if (user.isDemo) return <main className="content-page"><div className="content-inner">
     <h1>Finance</h1>
     <p>Sign in with a Janus account, or start the local Janus demo to explore Finance.</p>
   </div></main>
-  const showStatus = /^\/finance\/rules\/?$/.test(pathname) && ['working', 'error'].includes(refresh.phase)
   return <div className="feature-finance">
     {!/^\/finance\/sheets\/?$/.test(pathname) && <div className="finance-workspace-actions"><FinanceRefreshButton /></div>}
-    {showStatus && <div className="finance-refresh-global"><FinanceRefreshNotice state={refresh} hasData={Boolean(refresh.sync)} /></div>}
     <Outlet />
   </div>
 }
@@ -91,7 +86,7 @@ export default function App() {
           <Route path="finance" element={<FinanceLayout />}>
             <Route index element={<DashboardPage />} />
             <Route path="ledger" element={<TransactionsPage />} />
-            <Route path="rules" element={<RulesPage />} />
+            <Route path="rules" element={<Navigate to="/finance" replace />} />
             <Route path="sheets" element={<SheetsPage />} />
           </Route>
           {/* Retired assistant routes resolve to the single home conversation. */}

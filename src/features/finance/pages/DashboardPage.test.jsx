@@ -46,7 +46,7 @@ describe('Dashboard waterfall', () => {
   })
 
   it('rejects mixed snapshot or rule versions after one retry', async () => {
-    finance.getCashflow.mockResolvedValue({ ...FLOW, meta: { ...META, rule_set_version: 4 } })
+    finance.getCashflow.mockResolvedValue({ ...FLOW, meta: { ...META, snapshot_id: "different" } })
     renderPage()
     expect(await screen.findByRole('alert')).toHaveTextContent('data changed while loading')
     expect(finance.getCashflow).toHaveBeenCalledTimes(2)

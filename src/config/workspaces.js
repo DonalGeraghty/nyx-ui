@@ -4,7 +4,7 @@ import { ChartNoAxesCombined, ListChecks, Utensils } from 'lucide-react'
 // in the current authenticated tab session, not in persistent account data.
 export const workspaces = [
   { path: '/nutrition', defaultPath: '/nutrition/data', label: 'Nutrition', icon: Utensils, tone: 'violet', description: 'Food diary and weekly analysis', pages: [['/data', 'Diary'], ['/charts', 'Week']] },
-  { path: '/finance', defaultPath: '/finance', label: 'Finance', icon: ChartNoAxesCombined, tone: 'green', description: 'Spending, budgets and savings', pages: [['', 'Overview'], ['/ledger', 'Ledger'], ['/rules', 'Rules']] },
+  { path: '/finance', defaultPath: '/finance', label: 'Finance', icon: ChartNoAxesCombined, tone: 'green', description: 'Spending, budgets and savings', pages: [['', 'Overview'], ['/ledger', 'Ledger']] },
   { path: '/habits', defaultPath: '/habits', label: 'Habits', icon: ListChecks, tone: 'blue', description: 'Daily routines and progress', pages: [['', 'Today'], ['/manage', 'Manage'], ['/calendar', 'Calendar']] },
 ]
 
