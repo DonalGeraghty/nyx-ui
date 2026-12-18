@@ -34,7 +34,7 @@ export default function DashboardPage() {
           getSummary(period, start, end, controller.signal), getCashflow(period, start, end, controller.signal), getSyncStatus(controller.signal),
         ])
         if (controller.signal.aborted) return
-        if (summary.meta.snapshot_id === cashflow.meta.snapshot_id && summary.meta.rule_set_version === cashflow.meta.rule_set_version && status.sync.snapshot_id === summary.meta.snapshot_id) {
+        if (summary.meta.snapshot_id === cashflow.meta.snapshot_id && status.sync.snapshot_id === summary.meta.snapshot_id) {
           setData({ summary: summary.summary, flow: cashflow.cashflow || [], meta: summary.meta, status: status.sync, viewKey, version })
           return
         }
@@ -82,7 +82,7 @@ export default function DashboardPage() {
         {data.status.stale && refresh.phase === 'idle' && <p className="dashboard-message">Showing your last import. The latest refresh failed.</p>}
         <CashflowWaterfall data={data.flow} total={data.summary.adjusted_totals.net} meta={data.meta} />
         <footer className="cashflow-footer"><p>Select a month to see its category breakdown.</p><div><span>{data.summary.provisional ? 'Provisional figures' : 'Rule-adjusted ledger'}{data.status.last_success_at && <> · Updated {new Date(data.status.last_success_at).toLocaleDateString('en-IE', { timeZone: 'Europe/Dublin', day: 'numeric', month: 'short' })}</>}</span></div></footer>
-        {(warnings.length > 0 || data.summary.provisional) && <details className="cashflow-quality"><summary>Data notes{warnings.length > 0 ? ` (${warnings.length})` : ''}</summary>{data.summary.provisional && <p>Figures are provisional. The current month may be incomplete and the sinking fund opening balance has not been verified.</p>}{warnings.length > 0 && <ul>{warnings.map((warning, i) => <li key={i}>{warning}</li>)}</ul>}<p>Applied rule set v{data.meta.rule_set_version}.</p></details>}
+        {(warnings.length > 0 || data.summary.provisional) && <details className="cashflow-quality"><summary>Data notes{warnings.length > 0 ? ` (${warnings.length})` : ''}</summary>{data.summary.provisional && <p>Figures are provisional. Some ledger rows require review or have no exact date.</p>}{warnings.length > 0 && <ul>{warnings.map((warning, i) => <li key={i}>{warning}</li>)}</ul>}{data.summary.review_count > 0 && <p>{data.summary.review_count} rows require review; {data.summary.excluded_invalid_count} held out of totals.</p>}</details>}
       </>}
     </section>
   </main>

@@ -69,7 +69,6 @@ describe('Finance Sheets page', () => {
     expect(await screen.findByRole('status')).toHaveTextContent('Import complete: 48 transactions imported.')
     expect(saveFinanceConnection).toHaveBeenCalledTimes(1)
     expect(syncNow).toHaveBeenCalledTimes(2)
-    expect(screen.getByRole('link', { name: 'Manage rules' })).toHaveAttribute('href', '/finance/rules')
   })
 
 })

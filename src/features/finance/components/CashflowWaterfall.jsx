@@ -45,7 +45,7 @@ export default function CashflowWaterfall({ data, total, meta }) {
     const controller = new AbortController()
     getCashflowBreakdown(selectedMonth, controller.signal).then((result) => {
       if (controller.signal.aborted) return
-      if (result.meta?.snapshot_id !== meta?.snapshot_id || result.meta?.rule_set_version !== meta?.rule_set_version) {
+      if (result.meta?.snapshot_id !== meta?.snapshot_id) {
         throw new Error('Your data changed. Go back and refresh the dashboard before drilling down.')
       }
       const matches = result.cashflow?.filter((row) => row.month === selectedMonth)
@@ -55,7 +55,7 @@ export default function CashflowWaterfall({ data, total, meta }) {
       if (!controller.signal.aborted) setDetail({ error: error.message || 'Could not load the category breakdown.' })
     })
     return () => controller.abort()
-  }, [selectedMonth, selected, meta?.snapshot_id, meta?.rule_set_version, attempt])
+  }, [selectedMonth, selected, meta?.snapshot_id, attempt])
   useEffect(() => {
     if (selectedMonth) {
       backButton.current?.focus()
@@ -86,7 +86,7 @@ export default function CashflowWaterfall({ data, total, meta }) {
   if (model.error) return <p className="settings-message is-error" role="alert">{model.error}</p>
   const steps = selectedMonth ? (detail?.steps || []) : model.steps
   const chartTitle = selectedMonth ? `${monthLabel(selectedMonth)} category cash flow waterfall` : 'Monthly net cash flow waterfall'
-  const toolbar = selectedMonth && <div className="waterfall-drilldown"><button ref={backButton} className="secondary-button" type="button" onClick={goBack}>← Back to months</button><h3>{monthLabel(selectedMonth)} breakdown</h3><p>Income, spending and refunds by category · Net {eur(selected?.net)}</p></div>
+  const toolbar = selectedMonth && <div className="waterfall-drilldown"><button ref={backButton} className="secondary-button" type="button" onClick={goBack}>← Back to months</button><h3>{monthLabel(selectedMonth)} breakdown</h3><p>Income and net spending by category · Net {eur(selected?.net)}</p></div>
   if (selectedMonth && !detail) return <div className="waterfall-visual">{toolbar}<div className="waterfall-detail-message" role="status">Loading {monthLabel(selectedMonth)} breakdown…</div></div>
   if (selectedMonth && detail?.error) return <div className="waterfall-visual">{toolbar}<div className="waterfall-detail-message"><p role="alert">{detail.error}</p><button className="secondary-button" type="button" onClick={() => { setDetail(null); setAttempt((value) => value + 1) }}>Try again</button></div></div>
   const width = Math.max(chartSize.width, steps.length * (selectedMonth ? 150 : 95) + 95)
@@ -106,7 +106,7 @@ export default function CashflowWaterfall({ data, total, meta }) {
   return <div className="waterfall-visual">{toolbar}
     <div ref={scroll} data-tab-scroll="waterfall" className="waterfall-scroll" role="region" aria-label="Cash flow waterfall, scroll horizontally for more columns" tabIndex={0}>
       <svg viewBox={`0 0 ${width} ${height}`} style={{ width, height }} role="group" aria-label={chartTitle} aria-describedby={`${id}-description`}>
-        <title>{chartTitle}</title><desc id={`${id}-description`}>{selectedMonth ? "Starting at zero, income, spending categories and refunds build to the selected month’s net cash flow." : "Starting at zero for this period, each month adds or subtracts its net cash flow. Select a month for its category breakdown."} The gold column is the net total. This is not an account balance.</desc>
+        <title>{chartTitle}</title><desc id={`${id}-description`}>{selectedMonth ? "Starting at zero, income and net spending categories build to the selected month’s net cash flow." : "Starting at zero for this period, each month adds or subtracts its net cash flow. Select a month for its category breakdown."} The gold column is the net total. This is not an account balance.</desc>
         <defs>{[['positive', '#9bd6b5', '#579d7b'], ['negative', '#e5a09a', '#bb6c68'], ['total', '#e7d4a2', '#ad9156']].map(([name, from, to]) => <linearGradient key={name} id={`${id}-${name}`} x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor={from} /><stop offset="100%" stopColor={to} /></linearGradient>)}</defs>
         {ticks.map((tick) => <g key={tick} className={tick === 0 ? 'waterfall-zero' : 'waterfall-grid'}><line x1={margin.left} x2={width - margin.right} y1={y(tick)} y2={y(tick)} /><text x={margin.left - 15} y={y(tick) + 4} textAnchor="end">{axisFormatter.format(tick / 100)}</text></g>)}
         {steps.slice(0, -1).map((step, index) => <line key={step.key} className="waterfall-connector" x1={columnX(step.key) + columnWidth} x2={columnX(steps[index + 1].key)} y1={y(step.end)} y2={y(step.end)} />)}
@@ -125,7 +125,7 @@ export default function CashflowWaterfall({ data, total, meta }) {
         })}
       </svg>
     </div>
-    <div className="waterfall-insight" aria-live="polite">{active ? <><span>{stepLabel(active)}</span><strong>{signedEuro(active.change)}</strong><span>{active.total ? 'Net cash flow' : `Running net ${eurCents(active.end)}`}{!selectedMonth && !active.total && ' · Select for category breakdown'}</span></> : <span>{selectedMonth ? 'Income rises, spending falls, and refunds contribute to the final monthly net. Hover or focus a column for exact figures.' : 'Select a month to see income, spending categories and refunds.'}</span>}</div>
+    <div className="waterfall-insight" aria-live="polite">{active ? <><span>{stepLabel(active)}</span><strong>{signedEuro(active.change)}</strong><span>{active.total ? 'Net cash flow' : `Running net ${eurCents(active.end)}`}{!selectedMonth && !active.total && ' · Select for category breakdown'}</span></> : <span>{selectedMonth ? 'Refunds offset spending in their original category. Hover or focus a column for exact figures.' : 'Select a month to see income and net spending categories.'}</span>}</div>
     <table className="sr-only"><caption>{selectedMonth ? `${monthLabel(selectedMonth)} category cash flow figures in EUR` : 'Monthly cash flow figures in EUR'}</caption><thead><tr><th>{selectedMonth ? 'Category' : 'Month'}</th><th>Net cash flow</th><th>Running net</th></tr></thead><tbody>{steps.map((step) => <tr key={step.key}><th>{stepLabel(step)}</th><td>{signedEuro(step.change)}</td><td>{eurCents(step.end)}</td></tr>)}</tbody></table>
   </div>
 }

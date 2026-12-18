@@ -26,8 +26,7 @@ it('replaces the monthly chart with categories and restores months, focus and sc
   await user.click(monthButton())
   expect(await screen.findByRole('group', { name: 'Oct 2026 category cash flow waterfall' })).toBeInTheDocument()
   expect(screen.queryByRole('group', { name: 'Monthly net cash flow waterfall' })).not.toBeInTheDocument()
-  expect(screen.getByRole('img', { name: /^Expense · Groceries:/ })).toHaveAccessibleName(/-€800/)
-  expect(screen.getByRole('img', { name: /^Refund · Groceries:/ })).toHaveAccessibleName(/€50/)
+  expect(screen.getByRole('img', { name: /^Expense · Groceries:/ })).toHaveAccessibleName(/-€750/)
   expect(screen.getByRole('img', { name: /^Net total:/ })).toHaveAccessibleName(/-€100/)
   expect(getCashflowBreakdown).toHaveBeenCalledWith('2026-10', expect.any(AbortSignal))
   await user.click(screen.getByRole('button', { name: /Back to months/ }))
@@ -56,7 +55,7 @@ it('keeps totals and categories informational', async () => {
 
 it.each([
   { ...response, meta: { ...meta, snapshot_id: 'other' } },
-  { ...response, meta: { ...meta, rule_set_version: 4 } },
+  { ...response, meta: { ...meta, snapshot_id: "different" } },
   { ...response, cashflow: [{ month: '2026-10', items: items.slice(0, 2) }] },
   { ...response, cashflow: [] },
 ])('rejects inconsistent or missing category data', async (value) => {

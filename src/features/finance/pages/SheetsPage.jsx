@@ -76,7 +76,7 @@ export default function SheetsPage() {
   async function change(event, remove = false) {
     event.preventDefault()
     if (importing) return
-    if (remove && !window.confirm('Disconnect Google Sheets and clear imported data? Your rules are retained. To revoke Google access too, remove the reader email from the Sheet’s sharing settings.')) return
+    if (remove && !window.confirm('Disconnect Google Sheets and clear imported data? To revoke Google access too, remove the reader email from the Sheet’s sharing settings.')) return
     pending.current?.abort()
     const controller = new AbortController()
     pending.current = controller
@@ -93,7 +93,7 @@ export default function SheetsPage() {
         setSync(null)
         refresh.clearRefresh()
         refresh.setConnectionBusy(false)
-        if (remove) setMessage({ text: 'Google Sheets disconnected. Saved rules are retained.' })
+        if (remove) setMessage({ text: 'Google Sheets disconnected.' })
         else {
           saved = true
           await importData(controller.signal)
@@ -175,7 +175,6 @@ export default function SheetsPage() {
             {sync?.warnings?.length > 0 && <p>{sync.warnings.length} import warning(s). Review the dashboard’s data-quality details.</p>}
             <div className="form-actions">
               <button className="secondary-button" type="button" onClick={retryImport} disabled={busy || importing}>{importing ? 'Importing…' : savedImport ? 'Import latest data' : 'Import data'}</button>
-              <Link className="secondary-button" to="/finance/rules">Manage rules</Link>
               <Link className="secondary-button" to="/finance/ledger">View ledger</Link>
             </div>
           </div>

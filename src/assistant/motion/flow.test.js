@@ -7,7 +7,7 @@ describe('routeMotion', () => {
     expect(routeMotion('/finance/', '/finance', 'PUSH')).toBeNull()
   })
   it('uses the workspace tab order in both directions', () => {
-    expect(routeMotion('/finance', '/finance/rules', 'PUSH')).toEqual({ duration: FLOW.tab, direction: 1 })
+    expect(routeMotion('/finance', '/finance/ledger', 'PUSH')).toEqual({ duration: FLOW.tab, direction: 1 })
     expect(routeMotion('/habits/calendar', '/habits/manage', 'POP')).toEqual({ duration: FLOW.tab, direction: -1 })
   })
   it('uses longer workspace entrances and reverses on return', () => {
