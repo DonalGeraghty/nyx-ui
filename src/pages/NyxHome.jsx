@@ -1,3 +1,4 @@
+import { createClientRequestId } from '../utils/clientRequestId'
 import { useTabScroll, useTabSession } from '../features/finance/context/TabSessionContext'
 import { useState } from 'react'
 import NyxMascot from '../components/NyxMascot'
@@ -71,8 +72,7 @@ function NyxHome() {
     setShowAISettingsLink(false)
     setNotice('')
     const eatenAt = new Date().toISOString()
-    const clientRequestId = globalThis.crypto?.randomUUID?.()
-      || `${Date.now()}-${Math.random().toString(16).slice(2)}`
+    const clientRequestId = createClientRequestId()
     try {
       await logMeal(analysis.items, sourceMessage, {
         clientRequestId,
