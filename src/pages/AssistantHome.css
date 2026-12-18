@@ -26,7 +26,6 @@
 .assistant-topic-cards { display: grid; flex: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; width: min(100%, 27rem); margin: 0 auto auto; padding-bottom: 1.5rem; }
 .assistant-topic-cards button { display: flex; flex-direction: column; align-items: flex-start; text-align: left; min-width: 0; min-height: 120px; gap: .5rem; padding: 1rem; border: 1px solid var(--border); border-radius: 20px; background: var(--surface-raised); color: var(--text); cursor: pointer; transition: background .18s, transform .18s; }
 .assistant-topic-cards button:hover { background: #37333e; }
-.assistant-topic-cards button:active { transform: scale(.98); }
 .assistant-topic-cards strong { font-size: 1rem; font-weight: 550; margin-top: .2rem; }
 .assistant-topic-cards small { font-size: .79rem; line-height: 1.35; color: var(--muted); }
 .topic-icon.is-violet { color: var(--accent); }

@@ -1,4 +1,5 @@
 import { useTabScroll } from '../../finance/context/TabSessionContext'
+import { useContentMotion } from '../../../assistant/motion/useContentMotion'
 import { useEffect, useRef, useState } from 'react'
 import HabitHoldButton from '../components/HabitHoldButton.jsx'
 import HabitEditor from '../components/HabitEditor.jsx'
@@ -51,6 +52,10 @@ export default function HabitTracker({ page, store, onPage }) {
   const dates = calendarDates(month)
   const rangeStart = dates[0], rangeEnd = dates[41]
   const previousDay = useRef(today)
+  const pageRef = useRef(null)
+  const calendarReady = page === 'calendar' && !loading && !calendarLoading && !calendarError
+  useContentMotion(pageRef, month, calendarReady, '.habit-calendar-grid')
+  useContentMotion(pageRef, selectedDate, calendarReady, '.habit-day-detail')
 
   useEffect(() => {
     if (!loading && previousDay.current !== today) {
@@ -100,7 +105,7 @@ export default function HabitTracker({ page, store, onPage }) {
   const viewHabitHistory = (habit) => {
     setSelectedHabit(habit.id); setMonth(today.slice(0, 7)); setSelectedDate(today); onPage('calendar')
   }
-  return <main className={`page habit-page${page === 'today' ? ' habit-today-page' : ''}`}>
+  return <main ref={pageRef} className={`page habit-page${page === 'today' ? ' habit-today-page' : ''}`}>
     <section className="content-hero habit-hero">
       <h1>{page === 'today' ? new Date(`${today}T12:00:00Z`).toLocaleDateString('en-IE', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' }) : page === 'habits' ? 'Your habits' : 'Calendar'}</h1>
       {page === 'today' && <p>Hold to mark a habit done.</p>}

@@ -1,5 +1,6 @@
+import { useContentMotion } from '../assistant/motion/useContentMotion'
 import { createClientRequestId } from '../utils/clientRequestId'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Ellipsis } from 'lucide-react'
 import { useTabScroll } from '../features/finance/context/TabSessionContext'
@@ -54,6 +55,8 @@ function DataPage() {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState(null)
+  const pageRef = useRef(null)
+  useContentMotion(pageRef, entries, !loading && !error)
 
   const groups = useMemo(() => groupEntriesByLocalDay(entries), [entries])
   const totals = useMemo(() => totalNutrition(entries), [entries])
@@ -230,7 +233,7 @@ function DataPage() {
   }
 
   return (
-    <main className="content-page">
+    <main ref={pageRef} className="content-page">
       <div className="content-inner">
         <div className="data-page-heading">
           <div>
@@ -257,7 +260,7 @@ function DataPage() {
         </div>
 
         {current && !loading && !error && !truncated && (
-          <section className="midnight-today-totals" aria-label="Today’s recorded nutrition">
+          <section data-nyx-content className="midnight-today-totals" aria-label="Today’s recorded nutrition">
             <div><small>Calories today</small><strong>{(todayTotals?.calories ?? 0).toLocaleString()} <span>kcal</span></strong></div>
             <div><small>Protein today</small><strong>{todayTotals?.protein ?? 0} <span>g</span></strong></div>
           </section>
@@ -271,7 +274,7 @@ function DataPage() {
           onCurrent={() => showPeriod(currentPeriod.start)}
         />
 
-        {!loading && !error && <section className="data-period-summary" aria-label="Selected period totals">
+        {!loading && !error && <section data-nyx-content className="data-period-summary" aria-label="Selected period totals">
           <div><span>Entries</span><strong>{totals.meals}</strong></div>
           <div>
             <span>Calories</span>
@@ -310,7 +313,7 @@ function DataPage() {
         {loading ? (
           <div className="data-period-state midnight-skeleton" role="status"><span>Loading this week…</span><i aria-hidden="true"/><i aria-hidden="true"/></div>
         ) : groups.length ? (
-          <div className="data-day-groups">
+          <div data-nyx-content className="data-day-groups">
             {groups.map((group) => (
               <DayEntryGroup
                 key={group.key}
@@ -323,7 +326,7 @@ function DataPage() {
             ))}
           </div>
         ) : (
-          <div className="data-period-state">
+          <div data-nyx-content className="data-period-state">
             <strong>No entries in this period</strong>
             <span>Choose another week or add a nutrition entry.</span>
           </div>

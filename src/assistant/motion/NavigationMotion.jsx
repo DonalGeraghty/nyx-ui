@@ -1,45 +1,53 @@
-import { useEffect, useRef } from 'react'
+import { Component, useEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
-import { useStoredState, useTabSession } from '../../features/finance/context/TabSessionContext'
-import NyxPortrait from '../../components/NyxPortrait'
-import { EMPTY_NYX_ACTIVITY, NYX_ACTIVITY_KEY, nyxActivityState } from '../activity'
-import { EMPTY_MOTION, MOTION_KEY, emitNyxMotion } from './registry'
+import { useTabSession } from '../../features/finance/context/TabSessionContext'
+import { emitNyxMotion } from './registry'
 import { reducedMotion } from './useNyxMotion'
+import { FLOW, mascotFlight } from './flow'
 import './navigation.css'
 
-const KEY = 'nyx:departure'
-const DURATION = 250
+// Capture the actual on-screen portrait before React changes its layout.
+// Animate the destination portrait only; no cloned avatar, timer, or delayed route.
+class MascotFlight extends Component {
+  animation = null
 
-// Keep navigation synchronous. A non-interactive visual echo of the old
-// portrait can finish its reaction even when the real homepage unmounts.
-export function beginWorkspaceTransition(session, event, mascot) {
-  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || reducedMotion()) return
-  if (nyxActivityState(session.get(NYX_ACTIVITY_KEY, EMPTY_NYX_ACTIVITY)) !== 'idle') return
-  const rect = mascot?.getBoundingClientRect()
-  if (!rect?.width || !rect.height) return
-  emitNyxMotion(session, 'workspace.opening')
-  const departure = { x: rect.left, y: rect.top, size: rect.width }
-  session.set(KEY, departure, null)
-  setTimeout(() => {
-    if (session.active && session.get(KEY, null) === departure) session.set(KEY, null, null)
-  }, DURATION)
+  anchor = (mode) => this.props.appRef.current?.querySelector(`[data-nyx-anchor="${mode === 'dock' ? 'dock' : 'home'}"]`)
+
+  getSnapshotBeforeUpdate(previous) {
+    if (previous.mode === this.props.mode || reducedMotion()) return null
+    return this.anchor(previous.mode)?.getBoundingClientRect() || null
+  }
+
+  componentDidUpdate(previous, _state, from) {
+    if (previous.mode === this.props.mode) return
+    this.animation?.cancel()
+    if (!from || reducedMotion()) return
+    // Home/account scroll to the top; measure after that change, not before.
+    if (this.props.mode === 'home') window.scrollTo(0, 0)
+    const target = this.anchor(this.props.mode)
+    const frames = target && mascotFlight(from, target.getBoundingClientRect())
+    if (!frames || !target.animate) return
+    this.animation = target.animate(frames, { duration: FLOW.mascot, easing: FLOW.ease })
+  }
+
+  componentWillUnmount() { this.animation?.cancel() }
+
+  render() { return this.props.children }
 }
 
-export default function NavigationMotion() {
-  const { pathname } = useLocation()
+export default function NavigationMotion({ appRef, children }) {
+  const { pathname, search } = useLocation()
   const session = useTabSession()
   const previous = useRef(null)
-  const [departure] = useStoredState(session, KEY, null)
-  const [motion] = useStoredState(session, MOTION_KEY, EMPTY_MOTION)
-  const [activity] = useStoredState(session, NYX_ACTIVITY_KEY, EMPTY_NYX_ACTIVITY)
+  const topic = new URLSearchParams(search).get('ask')
+  const mode = pathname !== '/' ? 'dock' : topic === 'choose' ? 'choose' : ['food', 'finance'].includes(topic) ? 'chat' : 'home'
+
   useEffect(() => {
-    if (pathname === '/' && previous.current !== '/') emitNyxMotion(session, 'home.returning')
+    const before = previous.current
+    if (pathname === '/' && before !== '/') emitNyxMotion(session, 'home.returning')
+    else if (before === '/' && pathname !== '/') emitNyxMotion(session, 'workspace.opening')
     previous.current = pathname
   }, [pathname, session])
 
-  if (pathname === '/' || ['thinking', 'responding'].includes(nyxActivityState(activity))) return null
-  return <>
-    {departure && <span className="nyx-departure" aria-hidden="true" style={{ left: departure.x, top: departure.y, width: departure.size }}><NyxPortrait expressive /></span>}
-    {!departure && motion.reaction?.name === 'satisfaction' && <span className="nyx-workspace-reaction nyx-departure" aria-hidden="true"><NyxPortrait expressive /></span>}
-  </>
+  return <MascotFlight appRef={appRef} mode={mode}>{children}</MascotFlight>
 }

@@ -1,4 +1,5 @@
 import { useTabState, useTabScroll } from '../context/TabSessionContext.jsx'
+import { useContentMotion } from '../../../assistant/motion/useContentMotion'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { downloadText } from '../lib/download.js'
@@ -63,6 +64,8 @@ export default function RulesPage() {
   const fileInput = useRef(null)
   const editorDialog = useRef(null)
   const abort = useRef(null)
+  const pageRef = useRef(null)
+  useContentMotion(pageRef, rules, !loading && !error)
 
   useTabScroll('rules', !loading)
   const load = useCallback(async () => {
@@ -239,7 +242,7 @@ export default function RulesPage() {
   const setField = (key) => (value) => setForm((current) => ({ ...current, [key]: value }))
 
   return (
-    <main className="page rules-page">
+    <main ref={pageRef} className="page rules-page">
 
       <section className="page-hero rules-hero">
         <h1>Rules</h1>
@@ -325,7 +328,7 @@ export default function RulesPage() {
             <span className="rules-empty-note">Your source ledger stays unchanged.</span>
           </div>
         ) : (
-          <div className="rules-table-scroll" role="region" aria-label="Finance rules" tabIndex={0}><table className="rules-table rules-list">
+          <div data-nyx-content className="rules-table-scroll" role="region" aria-label="Finance rules" tabIndex={0}><table className="rules-table rules-list">
             <caption>{visible.length} of {listedRules.length} rules</caption>
             <thead><tr><th>Rule</th><th>When</th><th>Then</th><th>Priority</th><th>Status & actions</th></tr></thead>
             <tbody>
