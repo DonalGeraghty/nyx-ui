@@ -1,3 +1,4 @@
+import { useTabScroll } from '../context/TabSessionContext'
 import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../../../context/AuthContext.jsx'
 import { deleteFinanceConnection, getFinanceConnection, saveFinanceConnection } from '../services/financeConnection.js'
@@ -12,6 +13,7 @@ export default function SheetsPage() {
   const [connection, setConnection] = useState(null)
   const [workbookId, setWorkbookId] = useState('')
   const [busy, setBusy] = useState(true)
+  useTabScroll('finance-sheets', !busy)
   const [message, setMessage] = useState(null)
   const [initialSync, setSync] = useState(null)
   const refresh = useFinanceRefresh()

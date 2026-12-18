@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react'
 import { Link } from 'react-router-dom'
+import NyxMascot from '../../../components/NyxMascot'
 import { useTabScroll } from '../context/TabSessionContext.jsx'
 import { useAskConversation } from '../hooks/useAskConversation.js'
 import { isWorkbookConnectionError, useFinanceRefresh } from '../hooks/useFinanceRefresh.js'
@@ -20,7 +21,7 @@ export default function AskPage() {
 
       <section className="page-hero">
         <p className="eyebrow">Your finance agent · Read-only</p>
-        <h1>Ask Nyx.</h1>
+        <div className="nyx-mascot-heading"><NyxMascot size={48} /><h1>Ask Nyx.</h1></div>
         <p>A question is enough. Nyx checks the relevant dates, categories and transactions to find your answer. Your conversation stays here as you move between tabs and clears on refresh or sign-out.</p>
       </section>
       <section className="app-panel" aria-label="Finance chat">

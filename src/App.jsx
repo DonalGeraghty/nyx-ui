@@ -1,13 +1,14 @@
 import { lazy, Suspense, useEffect } from 'react'
-import { ChartNoAxesCombined, ListChecks, UserRound, Utensils } from 'lucide-react'
-import { BrowserRouter, Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom'
-import AmbientBackground from './components/AmbientBackground'
+import { ArrowLeft, Ellipsis, Settings } from 'lucide-react'
+import { BrowserRouter, Link, Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import LoginSplash from './pages/LoginSplash'
 import NyxHome from './pages/NyxHome'
+import AssistantHome from './pages/AssistantHome'
 import { AuthProvider, useAuth } from './context/AuthContext'
-import { TabSessionProvider } from './features/finance/context/TabSessionContext'
+import { TabSessionProvider, useTabSession } from './features/finance/context/TabSessionContext'
 import { FinanceRefreshButton, FinanceRefreshNotice } from './features/finance/components/FinanceRefresh'
 import { useFinanceRefresh } from './features/finance/hooks/useFinanceRefresh'
+import { workspaces, workspaceFor, workspaceDestination } from './config/workspaces'
 import './features/finance/finance.css'
 
 const DataPage = lazy(() => import('./pages/DataPage'))
@@ -21,12 +22,6 @@ const AskPage = lazy(() => import('./features/finance/pages/AskPage'))
 const SheetsPage = lazy(() => import('./features/finance/pages/SheetsPage'))
 const InstructionsPage = lazy(() => import('./features/finance/pages/InstructionsPage'))
 
-const areas = [
-  { path: '/habits', label: 'Habits', icon: ListChecks, pages: [['', 'Today'], ['/manage', 'Manage'], ['/calendar', 'Calendar']] },
-  { path: '/nutrition', label: 'Nutrition', icon: Utensils, pages: [['', 'Food log'], ['/data', 'Data'], ['/charts', 'Charts']] },
-  { path: '/finance', label: 'Finance', icon: ChartNoAxesCombined, pages: [['/ask', 'Ask'], ['', 'Dashboard'], ['/ledger', 'Ledger'], ['/rules', 'Rules'], ['/sheets', 'Sheets'], ['/guide', 'Guide']] },
-]
-
 const legacyRoutes = {
   '/data': '/nutrition/data',
   '/charts': '/nutrition/charts',
@@ -38,72 +33,72 @@ const legacyRoutes = {
   '/budget': '/finance',
 }
 
-function areaFor(pathname) {
-  return areas.find(({ path }) => pathname === path || pathname.startsWith(path + '/'))
-}
-
-function accountAreaKey(accountId) {
-  return 'nyx:last-area:' + accountId
-}
-
-function ResumeArea() {
-  const { user } = useAuth()
-  let saved
-  try { saved = localStorage.getItem(accountAreaKey(user.accountId)) } catch { /* Storage is optional. */ }
-  return <Navigate to={areas.some(({ path }) => path === saved) ? saved : '/nutrition'} replace />
-}
-
 function LegacyRedirect({ to }) {
   const { search, hash } = useLocation()
   return <Navigate to={{ pathname: to, search, hash }} replace />
 }
 
-function AppNavigation({ accountId }) {
+function AppNavigation() {
   const { user } = useAuth()
-  const { pathname } = useLocation()
-  const area = areaFor(pathname)
+  const { pathname, search } = useLocation()
+  const session = useTabSession()
+  const area = workspaceFor(pathname)
+  const home = pathname === '/'
   useEffect(() => {
-    if (area?.pages.some(([suffix]) => area.path + suffix === pathname)) {
-      try { localStorage.setItem(accountAreaKey(accountId), area.path) } catch { /* Storage is optional. */ }
+    if (area && [...area.pages, ...area.more].some(([suffix]) => area.path + suffix === pathname)) {
+      session.set('workspace:' + area.path, pathname + search, area.defaultPath)
     }
-    if (pathname !== '/' && !legacyRoutes[pathname] && area?.path !== '/finance') window.scrollTo(0, 0)
-  }, [accountId, area, pathname])
+    if (home || pathname === '/account') window.scrollTo(0, 0)
+  }, [session, area, home, pathname, search])
 
-  const links = area?.pages.map(([suffix, label]) => <NavLink key={suffix} to={area.path + suffix} end>{label}</NavLink>)
+  const renderLinks = pages => pages.map(([suffix, label]) => <NavLink key={suffix} to={area.path + suffix} end>{label}</NavLink>)
+  const advanced = area?.more.find(([suffix]) => area.path + suffix === pathname)
   const financeToolbar = area?.path === '/finance' && !user?.isDemo
-  return <header className="workspace-header">
+
+  return <header className={`workspace-header${home ? ' is-home' : ''}`}>
     <div className="workspace-header-main">
-      <NavLink className="workspace-brand" to="/" aria-label="Nyx home">
-        <img src="/icons/nyx-192.png" alt="" width="32" height="32" />
-        <span>Nyx</span>
-      </NavLink>
-      <nav className="workspace-areas" aria-label="Primary navigation">
-        <div className="workspace-switcher">
-          {areas.map(({ path, label, icon: Icon }) => (
-            <NavLink key={path} to={path}>
-              <Icon size={16} strokeWidth={1.7} aria-hidden="true" />
-              <span>{label}</span>
-            </NavLink>
-          ))}
-        </div>
-        <NavLink className="workspace-account" to="/account" aria-label="Account">
-          <UserRound size={17} strokeWidth={1.7} aria-hidden="true" />
-          <span>Account</span>
-        </NavLink>
-      </nav>
+      {!home && <NavLink className="workspace-brand" to="/" aria-label="Nyx home"><ArrowLeft size={22} aria-hidden="true" /></NavLink>}
+      {!home && <nav className="workspace-areas" aria-label="Primary navigation">
+        {workspaces.map(workspace => (
+          <Link key={workspace.path} to={area?.path === workspace.path ? pathname + search : workspaceDestination(session, workspace)}
+            aria-current={area?.path === workspace.path ? 'location' : undefined}
+            className={area?.path === workspace.path ? 'active' : undefined}>
+            {workspace.label}
+          </Link>
+        ))}
+        <NavLink className="workspace-account" to="/account" aria-label="Account" title="Settings"><Settings size={20} aria-hidden="true" /></NavLink>
+      </nav>}
+      {home && <NavLink className="workspace-settings" to="/account" aria-label="Account" title="Settings"><Settings size={21} aria-hidden="true" /></NavLink>}
     </div>
     {area && <nav className={`workspace-pages${financeToolbar ? ' workspace-finance-pages' : ''}`} aria-label={area.label + ' navigation'}>
-      {financeToolbar ? <><div className="workspace-finance-links">{links}</div><FinanceRefreshButton /></> : links}
+      <div className="workspace-main-tabs">{renderLinks(area.pages)}</div>
+      {area.more.length > 0 && <details className="workspace-more" key={pathname}
+        onKeyDown={event => {
+          if (event.key === 'Escape') {
+            event.currentTarget.open = false
+            event.currentTarget.querySelector('summary').focus()
+          }
+        }}
+        onBlur={event => {
+          if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false
+        }}>
+        <summary className={advanced ? 'active' : undefined} aria-label="More finance pages">
+          <Ellipsis size={19} aria-hidden="true" /><span>{advanced ? advanced[1] : 'More'}</span>
+        </summary>
+        <div className="workspace-more-links" onClick={event => {
+          if (event.target.closest('a')) event.currentTarget.parentElement.open = false
+        }}>{renderLinks(area.more)}</div>
+      </details>}
+      {financeToolbar && <FinanceRefreshButton />}
     </nav>}
   </header>
 }
 
 function AccountWorkspace({ accountId }) {
   return <TabSessionProvider key={accountId}>
-    <div className="app">
-      <AmbientBackground />
-      <AppNavigation accountId={accountId} />
-      <Suspense fallback={<div className="page-loading" role="status">Loading page&hellip;</div>}>
+    <div className="app midnight">
+      <AppNavigation />
+      <Suspense fallback={<div className="page-loading midnight-skeleton" role="status"><span>Loading page&hellip;</span><i aria-hidden="true" /><i aria-hidden="true" /></div>}>
         <Outlet />
       </Suspense>
     </div>
@@ -137,7 +132,7 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route element={<ProtectedLayout />}>
-          <Route index element={<ResumeArea />} />
+          <Route index element={<AssistantHome />} />
           <Route path="nutrition">
             <Route index element={<NyxHome />} />
             <Route path="data" element={<DataPage />} />

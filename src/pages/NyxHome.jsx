@@ -1,10 +1,15 @@
+import { useTabScroll, useTabSession } from '../features/finance/context/TabSessionContext'
 import { useState } from 'react'
+import NyxMascot from '../components/NyxMascot'
+import { startNyxActivity } from '../assistant/activity'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { analyzeMeal, logMeal } from '../services/nutrition'
 import { aiRequestError } from '../utils/aiErrors'
 
 function NyxHome() {
+  useTabScroll('nutrition-log')
+  const session = useTabSession()
   const { user, logout } = useAuth()
   const demo = user?.isDemo || user?.isJanusDemo
   const [message, setMessage] = useState('')
@@ -29,11 +34,13 @@ function NyxHome() {
     setNotice('')
     setAnalysis(null)
     setLogged(false)
+    const finishActivity = startNyxActivity(session)
     try {
       const result = await analyzeMeal(submittedMessage)
       setAnalysis(result)
       setSourceMessage(submittedMessage)
       setMessage('')
+      finishActivity(true)
     } catch (requestError) {
       if (!handleUnauthorized(requestError)) {
         const errorDetails = aiRequestError(
@@ -45,6 +52,7 @@ function NyxHome() {
         setShowAISettingsLink(errorDetails.showAccountLink)
       }
     } finally {
+      finishActivity()
       setBusy('')
     }
   }
@@ -85,11 +93,9 @@ function NyxHome() {
     <main className="hub-page nyx-home">
       <div className="hub-inner">
         <header className="food-log-hero">
-          <p className="home-eyebrow">Natural language nutrition record</p>
-          <h1 className="hub-title">Food log.</h1>
+          <div className="nyx-mascot-heading"><NyxMascot size={48} /><h1 className="hub-title">Food log.</h1></div>
           <p>
-            Describe what you ate. Nyx will estimate the nutrition and structure it
-            for you to review before anything is saved.
+            Describe a meal for Nyx to estimate. Review the result before saving.
           </p>
         </header>
 
@@ -106,7 +112,7 @@ function NyxHome() {
               }
             }}
             placeholder="I had a bowl of porridge with banana and honey, plus a coffee with milk…"
-            rows="6"
+            rows="3"
             maxLength="2000"
             disabled={Boolean(busy)}
           />
@@ -132,7 +138,7 @@ function NyxHome() {
           <section className="message-response" aria-live="polite">
             <div className="meal-result-heading">
               <div>
-                <p className="home-eyebrow">Ready to review</p>
+                
                 <h2>Estimated nutrition</h2>
                 <p className="meal-confidence">Confidence: {analysis.confidence}</p>
               </div>

@@ -1,3 +1,4 @@
+import { Ellipsis } from 'lucide-react'
 import { addLocalDays, localDateKey } from '../utils/nutrition'
 
 const fullDate = new Intl.DateTimeFormat('en-IE', {
@@ -41,62 +42,31 @@ function DayEntryGroup({
           {group.totals.protein} g protein
         </p>
       </header>
-      <div className="data-table-wrap">
-        <table className="data-table" aria-label={`Entries for ${fullDate.format(group.date)}`}>
-          <colgroup>
-            <col className="data-col-time" />
-            <col />
-            <col className="data-col-number" />
-            <col className="data-col-number" />
-            <col className="data-col-action" />
-          </colgroup>
-          <thead>
-            <tr>
-              <th scope="col">Time</th>
-              <th scope="col">Food</th>
-              <th scope="col">Calories</th>
-              <th scope="col">Protein</th>
-              <th scope="col">Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            {group.entries.map((entry) => (
-              <tr key={entry.id || `${entry.datetime}-${entry.food}`}>
-                <td>{timeOnly.format(new Date(entry.datetime))}</td>
-                <td><span className="data-food" title={entry.food}>{entry.food}</span></td>
-                <td>{Number(entry.calories).toLocaleString()}</td>
-                <td>{entry.protein} g</td>
-                <td>
-                  {demo ? (
-                    <span className="data-action-unavailable">—</span>
-                  ) : (
-                    <div className="data-row-actions">
-                      <button
-                        type="button"
-                        className="data-edit-button"
-                        onClick={() => onEdit(entry)}
-                        disabled={Boolean(deletingId)}
-                        aria-label={`Edit ${entry.food}`}
-                      >
-                        Edit
-                      </button>
-                      <button
-                        type="button"
-                        className="data-delete-button"
-                        onClick={() => onDelete(entry)}
-                        disabled={deletingId === entry.id}
-                        aria-label={`Delete ${entry.food}`}
-                      >
-                        {deletingId === entry.id ? 'Deleting…' : 'Delete'}
-                      </button>
-                    </div>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <ul className="diary-list" role="list" aria-label={`Entries for ${fullDate.format(group.date)}`}>
+        {group.entries.map(entry => (
+          <li className="diary-row" key={entry.id || `${entry.datetime}-${entry.food}`}>
+            <div className="diary-row-copy">
+              <strong>{entry.food}</strong>
+              <span>{timeOnly.format(new Date(entry.datetime))}</span>
+            </div>
+            <div className="diary-row-totals">
+              <span>{Number(entry.calories).toLocaleString()} kcal</span>
+              <small>{entry.protein} g protein</small>
+            </div>
+            {!demo && <details className="diary-row-actions">
+              <summary aria-label={`Actions for ${entry.food}`}><Ellipsis size={19} aria-hidden="true" /></summary>
+              <div>
+                <button type="button" className="data-edit-button"
+                  onClick={event => { event.currentTarget.closest('details').open = false; onEdit(entry) }}
+                  disabled={Boolean(deletingId)} aria-label={`Edit ${entry.food}`}>Edit</button>
+                <button type="button" className="data-delete-button"
+                  onClick={() => onDelete(entry)}
+                  disabled={deletingId === entry.id} aria-label={`Delete ${entry.food}`}>{deletingId === entry.id ? 'Deleting…' : 'Delete'}</button>
+              </div>
+            </details>}
+          </li>
+        ))}
+      </ul>
     </section>
   )
 }

@@ -9,7 +9,7 @@ export default function NutritionTargetChart({ days, metric, targets, selected, 
   const high = protein ? targets.proteinPreferred : targets.calorieMax
   const unit = protein ? 'g' : 'kcal'
   const title = protein ? 'Protein intake' : 'Energy intake'
-  const accent = protein ? '#a6b9f4' : '#e5c290'
+  const accent = protein ? '#87cbb6' : '#b48af4'
   const x = scaleBand(days.map(d => d.key), [55, 390]).padding(.42)
   const y = scaleLinear([0, Math.max(protein ? 200 : 2400, high * 1.15, ...days.map(d => (d[metric] ?? 0) * 1.12))], [205, 24]).nice()
   const active = days.find(d => d.key === selected)
@@ -18,7 +18,7 @@ export default function NutritionTargetChart({ days, metric, targets, selected, 
     <div className="nutrition-chart-heading"><div><h2>{title}</h2><p>{protein ? 'Minimum ' + low + ' g · preferred ' + low + '–' + high + ' g' : 'Target ' + low.toLocaleString() + '–' + high.toLocaleString() + ' kcal'}</p></div>
       <strong style={{ color: accent }}>{active?.[metric]?.toLocaleString() ?? '—'} <small>{unit}</small></strong></div>
     <svg viewBox="0 0 405 245" role="group" aria-label={title}>
-      <defs>{[['good','#92d7b6','#346d59'],['other',accent,protein?'#4e5e91':'#836140'],['above','#d89389','#8b514b']].map(([key,from,to]) => <linearGradient key={key} id={id+key} x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor={from}/><stop offset="100%" stopColor={to}/></linearGradient>)}</defs>
+      <defs>{[['good','#92d7b6','#346d59'],['other',accent,protein?'#3c7665':'#64428e'],['above','#d89389','#8b514b']].map(([key,from,to]) => <linearGradient key={key} id={id+key} x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor={from}/><stop offset="100%" stopColor={to}/></linearGradient>)}</defs>
       <rect x="55" y={y(high)} width="335" height={y(low)-y(high)} rx="3" fill="#92d7b6" opacity=".12"/>
       {y.ticks(4).map(t => <g key={t}><line x1="55" x2="390" y1={y(t)} y2={y(t)} stroke="#2b3038"/><text x="46" y={y(t)+4} textAnchor="end" className="nutrition-axis">{t.toLocaleString()}</text></g>)}
       {[low,high].map((v,i) => <line key={i} x1="55" x2="390" y1={y(v)} y2={y(v)} stroke="#92d7b6" strokeDasharray="4 4" opacity=".65"/>)}

@@ -199,7 +199,7 @@ function AISettings() {
                 : loadFailed
                   ? 'AI providers could not be loaded.'
                   : settings?.providers.length
-                    ? 'Choose which provider and model Nyx uses.'
+                    ? 'Nyx stays the same assistant. Choose the provider and model powering her responses.'
                     : 'No AI providers are available.'}
             </p>
           </div>

@@ -75,7 +75,7 @@ function AccountPage() {
       <div className="content-inner account-inner">
         <header className="account-header account-toolbar">
           <div>
-            <h1 className="account-title">Account</h1>
+            <h1 className="account-title">Settings</h1>
             <p className="account-email">{user?.email}</p>
           </div>
           <button type="button" className="account-key-remove" data-testid="nav-sign-out" onClick={logout}>Sign out</button>

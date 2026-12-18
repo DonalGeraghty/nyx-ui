@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../context/AuthContext'
+import { useTabScroll } from '../features/finance/context/TabSessionContext'
 import { demoFoodEntries } from '../data/foodEntries'
 import { listMealsForPeriod, toDisplayEntries } from '../services/nutrition'
 import { addLocalDays, localDateFromKey, localDateKey, weekPeriodFor } from '../utils/nutrition'
@@ -81,6 +82,7 @@ function WeeklyDashboard({ user, logout }) {
     return () => { active=false; controller.abort() }
   },[week,retry,user?.isDemo,logout])
   const loaded = result?.week === week && result?.retry === retry
+  useTabScroll('nutrition-week:' + week, loaded)
   const days = aggregateWeek(loaded ? result.entries || [] : [],period,now)
   const summary = weeklySummary(days,targets)
   const day = days.find(d => d.key === selected) || days[0]
@@ -91,12 +93,12 @@ function WeeklyDashboard({ user, logout }) {
     setSelected(next.key === currentPeriod.key ? localDateKey(now) : next.key)
   }
   return <main className="content-page"><div className="content-inner weekly-nutrition">
-    <header><h1>Weekly nutrition</h1><p>Consistency over perfection.</p></header>
+    <header><h1>Weekly nutrition</h1></header>
     <WeekNavigator period={period} current={week===currentPeriod.key} loading={!loaded} onPrevious={()=>showPeriod(addLocalDays(period.start,-7))} onNext={()=>showPeriod(addLocalDays(period.start,7))} onCurrent={()=>showPeriod(currentPeriod.start)}/>
-    {!loaded ? <p role="status">Loading this week…</p> : result.error ? <div role="alert"><p>{result.error}</p><button className="nutrition-action" onClick={()=>setRetry(n=>n+1)}>Try again</button></div> : <>
+    {!loaded ? <div className="midnight-skeleton" role="status"><span>Loading this week…</span><i aria-hidden="true"/><i aria-hidden="true"/></div> : result.error ? <div role="alert"><p>{result.error}</p><button className="nutrition-action" onClick={()=>setRetry(n=>n+1)}>Try again</button></div> : <>
       {result.truncated && <p role="alert">This week contains more than 500 entries. Totals may be incomplete.</p>}
       <div className="nutrition-summary">
-        {[['Average calories',summary.calories,'kcal','#e5c290'],['Average protein',summary.protein,'g','#a6b9f4'],['Calories in range',summary.count?summary.caloriesMet+'/'+summary.count:null,'days','#92d7b6'],['Protein goal met',summary.count?summary.proteinMet+'/'+summary.count:null,'days','#92d7b6']].map(([label,value,unit,color])=><div className="nutrition-panel" key={label}><small>{label}</small><strong style={{color}}>{value?.toLocaleString() ?? '—'}</strong><small>{unit} · past logged days</small></div>)}
+        {[['Average calories',summary.calories,'kcal','#b48af4'],['Average protein',summary.protein,'g','#87cbb6'],['Calories in range',summary.count?summary.caloriesMet+'/'+summary.count:null,'days','#92d7b6'],['Protein goal met',summary.count?summary.proteinMet+'/'+summary.count:null,'days','#92d7b6']].map(([label,value,unit,color])=><div className="nutrition-panel" key={label}><small>{label}</small><strong style={{color}}>{value?.toLocaleString() ?? '—'}</strong><small>{unit} · past logged days</small></div>)}
       </div>
       <div className="nutrition-layout">{['calories','protein'].map(metric=><NutritionTargetChart key={metric} days={days} metric={metric} targets={targets} selected={day.key} onSelect={setSelected}/>)}</div>
       <div className="nutrition-layout"><Consistency days={days} targets={targets} summary={summary}/><DayDetail day={day} targets={targets}/></div>

@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import NyxHome from './NyxHome'
+import { TabSessionProvider } from '../features/finance/context/TabSessionContext'
 import { analyzeMeal } from '../services/nutrition'
 
 const { logoutMock } = vi.hoisted(() => ({ logoutMock: vi.fn() }))
@@ -18,7 +19,7 @@ vi.mock('../services/nutrition', () => ({
 function renderHome() {
   return render(
     <MemoryRouter>
-      <NyxHome />
+      <TabSessionProvider><NyxHome /></TabSessionProvider>
     </MemoryRouter>
   )
 }
@@ -67,5 +68,20 @@ describe('NyxHome provider errors', () => {
       'href',
       '/account'
     )
+  })
+})
+
+describe('NyxHome mascot', () => {
+  it('reflects actual meal analysis activity', async () => {
+    let resolve
+    analyzeMeal.mockReturnValueOnce(new Promise(done => { resolve = done }))
+    const { container } = renderHome()
+    const mascot = () => container.querySelector('[data-nyx-state]')
+    expect(mascot()).toHaveAttribute('data-nyx-state', 'idle')
+    submitMeal('An apple')
+    expect(mascot()).toHaveAttribute('data-nyx-state', 'thinking')
+    resolve({ items: [], total_calories: 100, total_protein_g: 0, confidence: 'high' })
+    await screen.findByText('Estimated nutrition')
+    expect(mascot()).toHaveAttribute('data-nyx-state', 'responding')
   })
 })

@@ -1,4 +1,5 @@
 import { useStoredState, useTabSession } from '../context/TabSessionContext.jsx'
+import { startNyxActivity } from '../../../assistant/activity.js'
 import { financeChat } from '../services/finance.js'
 
 const EMPTY_CHAT = { messages: [], input: '', busy: false, error: '', errorCode: '', meta: null, blockedQuestion: null }
@@ -18,6 +19,7 @@ export function useAskConversation(refreshVersion) {
     if (!question || current.busy) return
     const controller = new AbortController()
     session.requests.ask = controller
+    const finishActivity = startNyxActivity(session, controller.signal)
     const previous = current.blockedQuestion ? current.messages.slice(0, -1) : current.messages
     const messages = [...previous, { role: 'user', content: question }]
     setChat({ ...current, messages, input: consumeInput ? '' : current.input, busy: true, error: '', errorCode: '', blockedQuestion: null })
@@ -26,6 +28,7 @@ export function useAskConversation(refreshVersion) {
       const result = await financeChat(question, history, controller.signal)
       if (!controller.signal.aborted && session.requests.ask === controller) {
         setChat((state) => ({ ...state, messages: [...messages, { role: 'assistant', content: result.answer, meta: result.meta }], meta: result.meta }))
+        finishActivity(true)
       }
     } catch (error) {
       if (!controller.signal.aborted && session.requests.ask === controller) {
@@ -37,6 +40,7 @@ export function useAskConversation(refreshVersion) {
         }))
       }
     } finally {
+      finishActivity()
       if (session.requests.ask === controller) {
         session.requests.ask = null
         setChat((state) => ({ ...state, busy: false }))

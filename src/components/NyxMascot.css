@@ -1,0 +1,78 @@
+/* One portrait, three restrained visual states. No video or extra artwork. */
+.nyx-mascot {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  position: relative;
+  vertical-align: middle;
+  isolation: isolate;
+}
+.nyx-mascot > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 36%;
+  transform-origin: center;
+  animation: nyx-idle-drift 6s ease-in-out infinite;
+}
+.nyx-mascot::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 9%;
+  border-radius: 50%;
+  background: #8d36e8;
+  filter: blur(14px);
+  opacity: .14;
+  pointer-events: none;
+  animation: nyx-idle-glow 6s ease-in-out infinite;
+}
+.nyx-mascot[data-nyx-state='thinking'] > img {
+  animation: nyx-thinking-drift 2.4s ease-in-out infinite;
+}
+.nyx-mascot[data-nyx-state='thinking']::before {
+  animation: nyx-thinking-glow 2.4s ease-in-out infinite;
+}
+.nyx-mascot[data-nyx-state='responding'] > img {
+  animation: nyx-responding-pulse 1.6s ease-in-out infinite;
+}
+.nyx-mascot[data-nyx-state='responding']::before {
+  animation: nyx-responding-glow 1.6s ease-in-out infinite;
+}
+.nyx-mascot-heading {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+}
+@keyframes nyx-idle-drift {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-4px) scale(1.025); }
+}
+@keyframes nyx-idle-glow {
+  0%, 100% { opacity: .10; transform: scale(.95); }
+  50% { opacity: .20; transform: scale(1.08); }
+}
+@keyframes nyx-thinking-drift {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-3px) scale(1.035); }
+}
+@keyframes nyx-thinking-glow {
+  0%, 100% { opacity: .20; transform: scale(1); }
+  50% { opacity: .40; transform: scale(1.12); }
+}
+@keyframes nyx-responding-pulse {
+  0%, 100% { transform: scale(1); }
+  40% { transform: scale(1.035); }
+  70% { transform: scale(1.01); }
+}
+@keyframes nyx-responding-glow {
+  0%, 100% { opacity: .16; }
+  40% { opacity: .36; }
+  70% { opacity: .23; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nyx-mascot > img, .nyx-mascot::before { animation: none !important; }
+  .nyx-mascot[data-nyx-state='thinking']::before { opacity: .36; }
+  .nyx-mascot[data-nyx-state='responding']::before { opacity: .26; }
+}
