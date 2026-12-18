@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import App from '../../App.jsx'
+import { Link } from 'react-router-dom'
 import * as finance from './services/finance.js'
 import { getFinanceConnection } from './services/financeConnection.js'
 import * as rulesApi from './services/financeRules.js'
@@ -13,7 +14,7 @@ vi.mock('../../context/AuthContext.jsx', () => ({
   useAuth: () => auth,
   localJanusDemoEnabled: false,
 }))
-vi.mock('../../pages/AccountPage.jsx', () => ({ default: () => <p>Account settings</p> }))
+vi.mock('../../pages/AccountPage.jsx', () => ({ default: () => <><p>Account settings</p><Link to="/finance/sheets">Google Sheets</Link><Link to="/finance/guide">Finance guide</Link></> }))
 vi.mock('./services/finance.js', async (original) => ({ ...await original(), financeChat: vi.fn(), getSummary: vi.fn(), getCashflow: vi.fn(), getSyncStatus: vi.fn(), getCashflowBreakdown: vi.fn(), getTransactions: vi.fn(), syncNow: vi.fn() }))
 vi.mock('./services/financeConnection.js', async (original) => ({ ...await original(), getFinanceConnection: vi.fn() }))
 vi.mock('./services/financeRules.js', async (original) => ({ ...await original(), listFinanceRules: vi.fn(), updateFinanceRule: vi.fn(), previewRulesImport: vi.fn(), commitRulesImport: vi.fn() }))
@@ -95,18 +96,20 @@ it('redirects the old recommendations URL to home food chat', async () => {
   expect(window.location.pathname + window.location.search).toBe('/?ask=food')
 })
 
-it('puts Overview first and opens the Sheets connection from Finance’s More menu', async () => {
+it('keeps three essential Finance tabs and opens Sheets through Settings', async () => {
   const user = userEvent.setup()
   open('/finance')
-  const financeLinks = within(screen.getByRole('navigation', { name: 'Finance navigation' }).querySelector('.workspace-main-tabs')).getAllByRole('link')
-  expect(financeLinks.map(link => link.textContent)).toEqual(['Overview', 'Ledger'])
-  await user.click(screen.getByLabelText('More finance pages'))
-  await user.click(nav('Sheets'))
+  const financeLinks = within(screen.getByRole('navigation', { name: 'Finance navigation' })).getAllByRole('link')
+  expect(financeLinks.map(link => link.textContent)).toEqual(['Overview', 'Ledger', 'Rules'])
+  await user.click(accountLink())
+  await user.click(await screen.findByRole('link', { name: 'Google Sheets' }))
   expect(await screen.findByRole('heading', { name: 'Google Sheets' })).toBeVisible()
-  expect(screen.getByLabelText('More finance pages')).toHaveTextContent('Sheets')
-  await user.click(screen.getByLabelText('More finance pages'))
-  expect(nav('Sheets')).toHaveAttribute('aria-current', 'page')
+  expect(screen.queryByRole('navigation', { name: 'Finance navigation' })).not.toBeInTheDocument()
   expect(getFinanceConnection).toHaveBeenCalledOnce()
+  await user.click(screen.getByRole('link', { name: 'Back to settings' }))
+  await screen.findByText('Account settings')
+  await switchWorkspace(user, 'Finance')
+  expect(window.location.pathname).toBe('/finance')
 })
 
 it('keeps Dashboard data visible through refresh, a view reload, and a failed refresh', async () => {
@@ -293,7 +296,6 @@ it('requires a fresh CSV preview after rules change while away', async () => {
   await openAsk(user)
   rulesApi.listFinanceRules.mockResolvedValue({ rules: [RULE], rule_set_version: 2 })
   await switchWorkspace(user, 'Finance')
-  await user.click(screen.getByLabelText('More finance pages'))
   await user.click(nav('Rules'))
   await screen.findByText(/The rule set has changed since this preview/)
   expect(screen.getByRole('button', { name: 'Commit import' })).toBeDisabled()
@@ -314,7 +316,6 @@ it('retains rule drafts and their original revision across newer server data', a
   act(() => { window.history.pushState({}, '', '/?ask=finance'); window.dispatchEvent(new PopStateEvent('popstate')) })
   rulesApi.listFinanceRules.mockResolvedValue({ rules: [{ ...RULE, revision: 2 }], rule_set_version: 2 })
   await switchWorkspace(user, 'Finance')
-  await user.click(screen.getByLabelText('More finance pages'))
   await user.click(nav('Rules'))
   expect(screen.getByLabelText('Name')).toHaveValue('My draft')
   await screen.findByText(/revision 2/)

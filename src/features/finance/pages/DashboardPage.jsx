@@ -1,6 +1,5 @@
 import { useTabState, useTabScroll } from '../context/TabSessionContext.jsx'
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import PeriodPicker from '../components/PeriodPicker.jsx'
 import CashflowWaterfall from '../components/CashflowWaterfall.jsx'
 import { FinanceRefreshNotice } from '../components/FinanceRefresh.jsx'
@@ -66,11 +65,11 @@ export default function DashboardPage() {
   const periodLabel = selected?.start ? `${monthLabel(selected.start)} — ${monthLabel(selected.end)}` : 'All recorded months'
   return <main className="page dashboard-page">
 
-    <section className="dashboard-hero"><p className="eyebrow">Your finances · dashboard</p><h1>Cash flow.</h1><p>A little perspective on the months that add up.</p></section>
+    <header className="dashboard-hero"><h1>Cash flow</h1></header>
     <section className="cashflow-panel" aria-labelledby="cashflow-heading" aria-busy={loading}>
       <header className="cashflow-heading"><div><p className="cashflow-total-label">Net over this period {ready && data.meta.source === 'local_demo' && <span className="cashflow-demo">Demo data</span>}</p><h2 id="cashflow-heading" className={`cashflow-total${ready && Number(data.summary.adjusted_totals.net) < 0 ? ' is-negative' : ''}`}>{ready && data.flow.length && data.summary.adjusted_totals.net != null ? eur(data.summary.adjusted_totals.net) : '—'}</h2>{ready && <p className="cashflow-period">{periodLabel}</p>}</div><PeriodPicker period={period} setPeriod={selectPeriod} start={start} setStart={changeStart} end={end} setEnd={changeEnd} /></header>
       {rangeError && <p className="dashboard-message" role="alert">{rangeError}</p>}
-      {loading && !rangeError && !updating && <div className="cashflow-loading" role="status"><span /><p>Bringing your months into view…</p></div>}
+      {loading && !rangeError && !updating && <div className="cashflow-loading" role="status"><span /><p>Loading cash flow…</p></div>}
       <FinanceRefreshNotice state={refresh} needsData={needsData} hasData={Boolean(data || refresh.sync)}
         updating={updating} connectionCode={error?.code} />
       {showError && !rangeError && <div className="dashboard-message is-error" role="alert"><p>{error.message}</p><button className="secondary-button" type="button" onClick={() => setRetry((current) => current + 1)}>Try again</button></div>}
@@ -79,9 +78,10 @@ export default function DashboardPage() {
         {gaps.length > 0 && <p className="dashboard-message">No coverage for {gaps.map(monthLabel).join(', ')}. These are gaps, not zero activity; the chart shows recorded months only.</p>}
         {data.status.stale && refresh.phase === 'idle' && <p className="dashboard-message">Showing your last import. The latest refresh failed.</p>}
         <CashflowWaterfall data={data.flow} total={data.summary.adjusted_totals.net} meta={data.meta} />
-        <footer className="cashflow-footer"><p>Each column builds on the last. Running net starts at €0. Select a month to see its category breakdown.</p><div><span>{data.summary.provisional ? 'Provisional figures' : 'Rule-adjusted ledger'}{data.status.last_success_at && <> · Updated {new Date(data.status.last_success_at).toLocaleDateString('en-IE', { timeZone: 'Europe/Dublin', day: 'numeric', month: 'short' })}</>}</span><Link to="/finance/ledger">Explore the ledger ↗</Link></div></footer>
+        <footer className="cashflow-footer"><p>Select a month to see its category breakdown.</p><div><span>{data.summary.provisional ? 'Provisional figures' : 'Rule-adjusted ledger'}{data.status.last_success_at && <> · Updated {new Date(data.status.last_success_at).toLocaleDateString('en-IE', { timeZone: 'Europe/Dublin', day: 'numeric', month: 'short' })}</>}</span></div></footer>
         {(warnings.length > 0 || data.summary.provisional) && <details className="cashflow-quality"><summary>Data notes{warnings.length > 0 ? ` (${warnings.length})` : ''}</summary>{data.summary.provisional && <p>Figures are provisional. The current month may be incomplete and the sinking fund opening balance has not been verified.</p>}{warnings.length > 0 && <ul>{warnings.map((warning, i) => <li key={i}>{warning}</li>)}</ul>}<p>Applied rule set v{data.meta.rule_set_version}.</p></details>}
       </>}
     </section>
   </main>
 }
+

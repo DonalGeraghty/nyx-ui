@@ -242,16 +242,13 @@ export default function RulesPage() {
     <main className="page rules-page">
 
       <section className="page-hero rules-hero">
-        <p className="eyebrow">Finance &middot; rule set v{ruleSetVersion}</p>
-        <h1>Rules.</h1>
-        <p>Manage executable transaction rules and reference policies. Only active Janus row rules can directly change interpreted transactions.</p>
+        <h1>Rules</h1>
       </section>
 
       <section className="app-panel rules-panel" aria-label="Rule controls" aria-busy={loading}>
         <header className="rules-panel-heading">
           <div>
-            <p className="settings-kicker">Your collection</p>
-            <h2>Rule set</h2>
+            <h2>Rule set v{ruleSetVersion}</h2>
             <p className="rules-count">{loading ? 'Loading your rules…' : `${rules.filter((rule) => rule.status === 'active').length} active · ${rules.filter((rule) => rule.status === 'review').length} need review`}</p>
           </div>
           <div className="rules-toolbar" aria-label="Rule set actions">
@@ -384,3 +381,4 @@ export default function RulesPage() {
     </main>
   )
 }
+

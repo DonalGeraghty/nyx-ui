@@ -101,9 +101,9 @@ export default function HabitTracker({ page, store, onPage }) {
     setSelectedHabit(habit.id); setMonth(today.slice(0, 7)); setSelectedDate(today); onPage('calendar')
   }
   return <main className={`page habit-page${page === 'today' ? ' habit-today-page' : ''}`}>
-    <section className="content-hero habit-hero"><p className="eyebrow">{page === 'today' ? new Date(`${today}T12:00:00Z`).toLocaleDateString('en-IE', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' }) : 'Small actions · steady progress'}</p>
-      <h1>{page === 'today' ? 'One day at a time.' : page === 'habits' ? 'Your habits.' : 'The bigger picture.'}</h1>
-      <p>{page === 'today' ? 'A little each day. Hold a button to mark it done.' : page === 'habits' ? 'Build routines that fit your life. Arrange them your way.' : 'See what you did, and where to begin again.'}</p>
+    <section className="content-hero habit-hero">
+      <h1>{page === 'today' ? new Date(`${today}T12:00:00Z`).toLocaleDateString('en-IE', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' }) : page === 'habits' ? 'Your habits' : 'Calendar'}</h1>
+      {page === 'today' && <p>Hold to mark a habit done.</p>}
     </section>
     {notice && <p className="habit-error" role="alert">{notice}</p>}
     {loading ? <section className="midnight-skeleton" role="status"><span>Loading your habits.</span><i aria-hidden="true"/><i aria-hidden="true"/></section> : <>
@@ -111,7 +111,7 @@ export default function HabitTracker({ page, store, onPage }) {
         <div className="habit-today-desktop-filters"><Filters state={state} filter={filter} onChange={setFilter} /></div>
         <details className="habit-today-mobile-filters"><summary>Filters <span>{filter.category || filter.group ? `${Number(Boolean(filter.category)) + Number(Boolean(filter.group))} active` : 'All habits'}</span></summary><Filters state={state} filter={filter} onChange={setFilter} /></details>
         {!due.length && <section className="empty-state"><h2>{state.habits.length ? 'Nothing scheduled here today.' : 'Start with something small.'}</h2><p>{state.habits.length ? 'Change your filters or enjoy your day off.' : 'Create your first habit to get started.'}</p></section>}
-        {groups.map((group) => { const habits = due.filter((habit) => habit.group_id === group.id); return habits.length > 0 && <section className="habit-group" key={group.id || 'anytime'}><div className="section-title"><h2>{group.name}</h2><span className="eyebrow">{habits.length} habits</span></div><div className="habit-grid">{habits.map((habit) => {
+        {groups.map((group) => { const habits = due.filter((habit) => habit.group_id === group.id); return habits.length > 0 && <section className="habit-group" key={group.id || 'anytime'}><div className="section-title"><h2>{group.name}</h2><span className="eyebrow">{habits.length} {habits.length === 1 ? 'habit' : 'habits'}</span></div><div className="habit-grid">{habits.map((habit) => {
           const entry = checkins[checkinKey(habit.id, today)], stats = state.stats[habit.id] || {}
           return <article key={habit.id} className={`habit-tile${entry?.completed ? ' is-complete' : ''}`}>
             <HabitHoldButton habit={habit} completed={Boolean(entry?.completed)} disabled={busy} onComplete={(completed) => saveCheckin(habit, today, completed)} />
@@ -190,3 +190,4 @@ export default function HabitTracker({ page, store, onPage }) {
     {editor && <HabitDialog label={editor.id ? 'Edit habit' : 'Create habit'} busy={busy} onClose={() => setEditor(null)}><HabitEditor key={editor.id || 'new'} habit={editor} categories={state.categories} groups={state.groups} today={today} busy={busy} onSave={saveHabit} onClose={() => setEditor(null)} /></HabitDialog>}
   </main>
 }
+

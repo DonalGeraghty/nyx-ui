@@ -74,7 +74,7 @@ export default function InstructionsPage() {
             <Chapter id="sheet" title="Connect your workbook">
               <p>Your Google Sheet is the source ledger. Janus reads it and uses the latest successful import to build reports in Nyx.</p>
               <ol>
-                <li>In Finance, open <Link to="/finance/sheets">Sheets</Link> and select <strong>Copy reader email</strong>.</li>
+                <li>In Settings, open <Link to="/finance/sheets">Google Sheets</Link> and select <strong>Copy reader email</strong>.</li>
                 <li>In Google Sheets, open <strong>Share</strong> and give that reader <strong>Viewer</strong> access.</li>
                 <li>Ask your administrator to approve the workbook for the email you use to sign in to Nyx.</li>
                 <li>Paste the spreadsheet link or ID and select <strong>Connect and import</strong>. Wait for <strong>Import complete</strong> and check the transaction count.</li>
@@ -140,7 +140,7 @@ export default function InstructionsPage() {
             </Chapter>
 
             <Chapter id="routine" title="Troubleshoot an import">
-              <p>When the workbook changes, choose <strong>Refresh data</strong> beside Guide. If a refresh fails, Dashboard keeps showing the last successful import. Check the import time before relying on the figures.</p>
+              <p>When the workbook changes, choose <strong>Refresh data</strong> in the Finance toolbar. If a refresh fails, Dashboard keeps showing the last successful import. Check the import time before relying on the figures.</p>
               <p>If access is denied, verify the reader still has Viewer access and the workbook is approved for your Janus account. Then retry the import in Sheets.</p>
               <p><strong>Disconnect</strong> clears the imported data and keeps your rules. To revoke the reader’s access in Google Sheets, remove it from the sharing settings there.</p>
             </Chapter>

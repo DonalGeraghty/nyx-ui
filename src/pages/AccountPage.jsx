@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { ArrowUpRight } from 'lucide-react'
 import ExternalLLMNutrition from '../components/ExternalLLMNutrition'
 import AISettings from '../components/AISettings'
 import { useAuth } from '../context/AuthContext'
@@ -104,6 +106,13 @@ function AccountPage() {
         )}
 
         <AISettings />
+        {!user?.isDemo && <section className="account-section" aria-labelledby="finance-settings-heading">
+          <h2 id="finance-settings-heading">Finance</h2>
+          <div className="account-finance-links">
+            <Link to="/finance/sheets">Google Sheets <ArrowUpRight size={17} aria-hidden="true" /></Link>
+            <Link to="/finance/guide">Finance guide <ArrowUpRight size={17} aria-hidden="true" /></Link>
+          </div>
+        </section>}
         {!demo && <ExternalLLMNutrition key={user?.email} />}
         <div className="account-integrations">
           <HabitsSettings />
@@ -149,3 +158,4 @@ function AccountPage() {
 }
 
 export default AccountPage
+

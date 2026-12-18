@@ -40,7 +40,10 @@
   width: 44px;
   justify-content: center;
 }
-.midnight .workspace-home-label { grid-column: 2; grid-row: 1; text-align: center; color: var(--muted); font-size: .92rem; font-weight: 500; }
+.midnight .workspace-home-label { grid-column: 2; grid-row: 1; display: flex; justify-content: center; align-items: center; gap: .6rem; color: var(--text); font-size: 1.18rem; font-weight: 550; letter-spacing: -.015em; }
+.workspace-title-icon { color: var(--accent); flex: none; }
+.workspace-title-icon.is-green { color: var(--positive); }
+.workspace-title-icon.is-blue { color: #a4bef3; }
 .midnight .workspace-settings {
   display: grid;
   place-items: center;
@@ -276,19 +279,11 @@
 .midnight .workspace-pages, .midnight .workspace-finance-pages { position: relative; overflow: visible; gap: .2rem; }
 .midnight .workspace-main-tabs { display: flex; flex: 1; min-width: 0; gap: .15rem; }
 .midnight .workspace-pages a { font-size: .88rem; font-weight: 500; }
-.midnight .workspace-more { position: relative; flex: none; }
-.midnight .workspace-more summary,
-.midnight-diary-more summary,
+ .midnight-diary-more summary,
 .diary-row-actions summary { display: flex; justify-content: center; align-items: center; gap: .35rem; min-width: 44px; min-height: 44px; padding: .3rem .6rem; color: var(--muted); list-style: none; cursor: pointer; border-radius: 10px; }
-.midnight .workspace-more summary::-webkit-details-marker,
 .midnight-diary-more summary::-webkit-details-marker,
 .diary-row-actions summary::-webkit-details-marker { display: none; }
-.midnight .workspace-more summary.active { color: var(--accent); }
-.midnight .workspace-more summary:hover, .midnight-diary-more summary:hover, .diary-row-actions summary:hover { background: var(--surface-raised); color: var(--text); }
-.midnight .workspace-more-links { position: absolute; top: calc(100% + .35rem); right: 0; z-index: 20; min-width: 9rem; padding: .35rem; display: grid; border: 1px solid var(--border); background: var(--surface-raised); border-radius: 14px; box-shadow: 0 .45rem 1rem #0005; }
-.midnight .workspace-more:not([open]) .workspace-more-links { display: none; }
-.midnight .workspace-more-links a { justify-content: flex-start; border-radius: 9px; }
-.midnight .workspace-more-links a[aria-current='page']::after { display: none; }
+.midnight-diary-more summary:hover, .diary-row-actions summary:hover { background: var(--surface-raised); color: var(--text); }
 .midnight .finance-refresh-toolbar { border: 0; margin-left: 0; }
 
 .assistant-area { grid-template-columns: 2.8rem minmax(0,1fr); gap: 1rem; padding-block: 1rem; }
@@ -329,8 +324,6 @@
   .midnight .workspace-pages { width: calc(100% - 1.5rem); }
   .midnight .workspace-main-tabs { overflow-x: auto; }
   .midnight .workspace-pages a { padding-inline: .5rem; font-size: .8rem; }
-  .midnight .workspace-more summary { padding-inline: .35rem; }
-  .midnight .workspace-more summary span { font-size: .78rem; }
   .midnight .workspace-finance-pages .finance-refresh-toolbar { padding-inline: 0; min-width: 40px; }
   .midnight .data-page-heading { display: flex; flex-wrap: wrap; }
   .midnight .data-add-button { min-height: 44px; padding-inline: .75rem; }
@@ -341,3 +334,28 @@
   .diary-row-actions summary { padding-inline: .2rem; min-width: 40px; }
 }
 
+
+/* Match the home workspace labels: quiet hierarchy, short headings, flat controls. */
+.midnight .feature-finance .dashboard-hero,
+.midnight .feature-finance .page-hero,
+.midnight .feature-finance .rules-page .rules-hero,
+.midnight .feature-habits .content-hero.habit-hero,
+.midnight .feature-habits .habit-today-page .habit-hero { padding: .65rem 0 1.1rem; }
+.midnight .feature-finance .dashboard-hero h1,
+.midnight .feature-finance .finance-page .page-hero h1,
+.midnight .feature-finance .rules-page .rules-hero h1,
+.midnight .feature-habits .content-hero.habit-hero h1,
+.midnight .feature-habits .habit-today-page .habit-hero h1,
+.midnight .content-inner .data-page-heading h1,
+.midnight .content-inner.weekly-nutrition h1 { margin: 0; font-size: clamp(1.3rem, 3.5vw, 1.65rem); line-height: 1.3; font-weight: 550; letter-spacing: -.025em; }
+.midnight .feature-finance .cashflow-heading { padding: 1rem 1.25rem; gap: .9rem; }
+.midnight .feature-finance .cashflow-heading .period-picker :is(select,input) { background: var(--surface-raised); border-color: var(--line); color: var(--text); }
+.midnight .feature-finance .cashflow-panel { border: 0; }
+.midnight .feature-finance .cashflow-heading { padding-inline: .25rem; }
+.midnight .feature-finance .waterfall-legend { padding-inline: .25rem; }
+.midnight .feature-finance .cashflow-panel > .finance-refresh-row { padding-inline: .25rem; }
+.midnight .feature-finance .cashflow-footer, .midnight .feature-finance .cashflow-quality { padding-inline: .25rem; }
+.midnight .account-finance-links { display: grid; }
+.midnight .account-finance-links a { display: flex; justify-content: space-between; align-items: center; min-height: 44px; color: var(--text); text-decoration: none; padding-block: .4rem; border-bottom: 1px solid var(--border); }
+.midnight .account-finance-links a svg { color: var(--muted); }
+.midnight .account-finance-links a:hover { color: var(--accent); }

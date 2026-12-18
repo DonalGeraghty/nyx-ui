@@ -18,6 +18,8 @@ describe('workspace navigation', () => {
     expect(workspaceDestination(withStored('/nutrition/data'), finance)).toBe('/finance')
     expect(workspaceDestination(withStored('/finance/unknown'), finance)).toBe('/finance')
     expect(workspaceDestination(withStored('/finance/ask'), finance)).toBe('/finance')
+    expect(workspaceDestination(withStored('/finance/sheets'), finance)).toBe('/finance')
+    expect(workspaceDestination(withStored('/finance/guide'), finance)).toBe('/finance')
     expect(workspaceDestination(withStored('/nutrition'), nutrition)).toBe('/nutrition/data')
     expect(workspaceFor('/finance/ledger')).toBe(finance)
     expect(workspaceFor('/finance-other')).toBeUndefined()
