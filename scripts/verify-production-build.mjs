@@ -30,6 +30,7 @@ for (const marker of forbiddenProductionText) {
 
 const assetBudgets = new Map([
   ['favicon-32.png', 100_000],
+  ['favicon.ico', 300_000],
   ['apple-touch-icon.png', 300_000],
   ['nyx-192.png', 300_000],
   ['nyx-512.png', 1_000_000],
