@@ -1,8 +1,10 @@
 /* Midnight — one shared visual identity, independent of the AI engine. */
 :root {
-  --background: #141416;
-  --surface: #1b1b20;
-  --surface-raised: #262329;
+  --nyx-background: #000000;
+  --nyx-surface: #111114;
+  --background: var(--nyx-background);
+  --surface: var(--nyx-surface);
+  --surface-raised: #1c1a20;
   --border: #34313a;
   --border-hover: #595361;
   --text: #f4f2f6;
@@ -19,7 +21,7 @@
   outline-offset: 3px;
 }
 
-.midnight { min-height: 100dvh; }
+.midnight { min-height: 100dvh; background: var(--background); }
 .midnight .workspace-header {
   --nav-border: var(--border);
   --nav-muted: var(--muted);
@@ -195,8 +197,8 @@
 
 /* Finance: maintain all tables, drilldowns, sync and conversation behaviour. */
 .midnight .feature-finance, .midnight .feature-habits {
-  --background: #141416;
-  --surface: #1b1b20;
+  --background: var(--nyx-background);
+  --surface: var(--nyx-surface);
   --line: #34313a;
   --text: #f4f2f6;
   --muted: #aaa5b0;
@@ -284,7 +286,7 @@
 .midnight .feature-finance .rules-page .rules-hero h1 { font-size: clamp(1.8rem,4vw,2.6rem); font-weight: 550; letter-spacing: -.04em; }
 .midnight .feature-finance .rules-page .rules-panel { background: transparent; padding: 0; }
 .midnight .finance-refresh-action { border-color: var(--border); background: var(--surface-raised); color: var(--accent); border-radius: 999px; }
-.midnight .feature-finance .waterfall-scroll { scrollbar-color: #595361 #1b1b20; }
+.midnight .feature-finance .waterfall-scroll { scrollbar-color: #595361 var(--surface); }
 .midnight .feature-finance .waterfall-grid line { stroke: #34313a; }
 @media (max-width: 600px) {
   /* Preserve real table semantics and all edit/delete actions with a narrower
