@@ -77,7 +77,7 @@ describe('Ask page', () => {
       sources: [{ label: 'Financial totals', category: 'Groceries', period: { start: '2026-10', end: '2026-10' } }] } })
     await renderPage()
     expect(screen.getByRole('region', { name: 'Finance chat' })).toBeInTheDocument()
-    expect(screen.getByText('Finance · Read-only')).toBeInTheDocument()
+    expect(screen.getByText(/Nyx can read your ledger; it cannot change it/)).toBeInTheDocument()
     await user.type(screen.getByLabelText('Ask a finance question'), 'Groceries last month?')
     await user.click(screen.getByRole('button', { name: 'Send finance message' }))
     await user.click(await screen.findByText('Checked 1 source'))

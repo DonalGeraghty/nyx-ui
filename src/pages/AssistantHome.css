@@ -2,6 +2,7 @@
 .midnight:has(> .assistant-home.is-conversing) { min-height: 0; }
 .midnight:has(> .assistant-home.is-conversing) > .workspace-header.is-home { display: none; }
 .midnight > .assistant-home.is-conversing {
+  position: relative;
   height: var(--assistant-height, 100dvh);
   min-height: 0;
   padding: env(safe-area-inset-top) 0 calc(.5rem + env(safe-area-inset-bottom));
@@ -15,10 +16,29 @@
 .assistant-home.is-conversing .nyx-mascot--presence { width: 44px; }
 .assistant-home.is-conversing .assistant-identity h1 { font-size: 1.15rem; }
 .assistant-home-back { position: absolute; left: 0; display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: transparent; color: var(--text); border-radius: 50%; cursor: pointer; }
-.assistant-topics { flex: none; display: flex; gap: .45rem; padding: .15rem 0 .65rem; border-bottom: 1px solid var(--border); }
-.assistant-topics button { flex: 1; display: flex; align-items: center; justify-content: center; gap: .45rem; min-height: 44px; border: 1px solid var(--border); color: var(--muted); background: transparent; border-radius: 999px; cursor: pointer; }
-.assistant-topics button[aria-pressed='true'] { background: #30263e; color: var(--accent); border-color: #49365e; }
-.assistant-topic-empty { flex: 1; display: grid; place-items: center; color: var(--muted); text-align: center; }
+/* Topic selection is a centred presence, not a row of navigation tabs. */
+.midnight > .assistant-home.is-conversing.is-choosing { overflow-y: auto; overflow-x: hidden; }
+.assistant-home.is-conversing.is-choosing .assistant-identity { position: static; flex-direction: column; padding: 1.5rem 0 1.1rem; margin-top: auto; gap: .85rem; }
+.assistant-home.is-conversing.is-choosing .nyx-mascot--presence { width: clamp(88px, 30vw, 150px); }
+.assistant-home.is-conversing.is-choosing .assistant-identity h1 { font-size: clamp(1.3rem, 5vw, 1.75rem); text-align: center; letter-spacing: -.025em; }
+.assistant-home.is-choosing .assistant-home-back { top: calc(.5rem + env(safe-area-inset-top)); }
+.midnight > .assistant-home.is-conversing.is-choosing { padding-top: calc(3.5rem + env(safe-area-inset-top)); }
+.assistant-topic-cards { display: grid; flex: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; width: min(100%, 27rem); margin: 0 auto auto; padding-bottom: 1.5rem; }
+.assistant-topic-cards button { display: flex; flex-direction: column; align-items: flex-start; text-align: left; min-width: 0; min-height: 120px; gap: .5rem; padding: 1rem; border: 1px solid var(--border); border-radius: 20px; background: var(--surface-raised); color: var(--text); cursor: pointer; transition: background .18s, transform .18s; }
+.assistant-topic-cards button:hover { background: #37333e; }
+.assistant-topic-cards button:active { transform: scale(.98); }
+.assistant-topic-cards strong { font-size: 1rem; font-weight: 550; margin-top: .2rem; }
+.assistant-topic-cards small { font-size: .79rem; line-height: 1.35; color: var(--muted); }
+.topic-icon.is-violet { color: var(--accent); }
+.topic-icon.is-green { color: var(--positive); }
+.assistant-identity-title { display: grid; justify-items: center; min-width: 0; }
+.assistant-topic-switch { position: relative; z-index: 4; color: var(--muted); font-size: .76rem; }
+.assistant-topic-switch summary { display: flex; align-items: center; justify-content: center; gap: .3rem; cursor: pointer; list-style: none; min-height: 32px; padding: 0 .4rem; border-radius: 8px; }
+.assistant-topic-switch summary::-webkit-details-marker { display: none; }
+.assistant-topic-menu { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); display: grid; gap: .2rem; padding: .3rem; min-width: 130px; background: var(--surface-raised); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 .5rem 1rem #0005; }
+.assistant-topic-switch:not([open]) .assistant-topic-menu { display: none; }
+.assistant-topic-menu button { display: flex; align-items: center; gap: .55rem; min-height: 44px; padding: .35rem .65rem; border: 0; border-radius: 9px; background: transparent; color: var(--text); cursor: pointer; text-align: left; }
+.assistant-topic-menu button:hover, .assistant-topic-menu button[aria-pressed='true'] { background: #37333e; }
 .assistant-conversation, .assistant-finance-chat { flex: 1; min-height: 0; display: flex; flex-direction: column; min-width: 0; animation: assistant-conversation-in .22s ease-out; }
 .assistant-conversation-tools { display: flex; flex: none; justify-content: space-between; align-items: center; gap: .5rem; min-height: 44px; color: var(--muted); font-size: .79rem; }
 .assistant-conversation-tools button { display: grid; place-items: center; border: 0; background: transparent; color: var(--muted); cursor: pointer; min-width: 44px; min-height: 44px; border-radius: 50%; }
@@ -59,5 +79,32 @@
 .midnight .assistant-finance-chat .ask-page.is-embedded .chat-log { flex: 1; min-height: 0; max-height: none; overscroll-behavior: contain; }
 .midnight .assistant-finance-chat .assistant-finance-privacy { flex: none; color: var(--muted); font-size: .7rem; margin: 0; padding: 0 0 .45rem; line-height: 1.35; }
 .midnight .assistant-finance-chat .finance-refresh-row { flex: none; }
-@keyframes assistant-conversation-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes assistant-conversation-in { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .assistant-conversation, .assistant-finance-chat { animation: none; } }
+
+/* The conversation owns the full height; its reset action sits in the header. */
+.assistant-home.is-conversing:not(.is-choosing) .assistant-conversation-tools { position: absolute; right: 0; top: calc(.55rem + env(safe-area-inset-top)); z-index: 2; min-height: 44px; }
+.midnight .assistant-finance-chat .ask-page.is-embedded, .midnight .assistant-finance-chat .ask-page.is-embedded .app-panel { position: static; }
+.assistant-conversation-tools button { color: var(--text); }
+.assistant-chat-starters { display: flex; flex-direction: column; justify-content: center; gap: .65rem; margin: auto 0; padding: 1rem .1rem; }
+.assistant-chat-starters h2 { font-size: clamp(1.2rem,4vw,1.55rem); font-weight: 550; letter-spacing: -.025em; text-align: center; margin: 0 0 .7rem; }
+.assistant-chat-starters p { text-align: center; color: var(--muted); margin: 0; font-size: .9rem; }
+.assistant-chat-starters button { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 44px; padding: .8rem 1rem; border: 1px solid var(--border); color: var(--text); background: var(--surface-raised); border-radius: 14px; cursor: pointer; text-align: left; font-size: .88rem; }
+.assistant-chat-starters button:hover { background: #37333e; }
+.assistant-chat-starters button svg { flex: none; color: var(--muted); }
+.assistant-draft-totals strong { font-size: 1.45rem; }
+.assistant-draft-totals div:nth-child(2) strong { color: var(--positive); }
+.assistant-draft-title { font-size: 1rem; overflow-wrap: anywhere; }
+.assistant-draft-actions { display: grid; grid-template-columns: 1fr 1fr; gap: .2rem .5rem; }
+.assistant-draft-actions .assistant-primary { grid-column: 1 / -1; }
+.assistant-draft-actions .assistant-discard, .assistant-draft-actions .assistant-refine { border: 0; color: var(--muted); }
+.assistant-meal-receipt { display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; }
+.midnight .assistant-finance-chat .chat-log { padding-top: .65rem; }
+@media (max-height: 440px) {
+  .assistant-home.is-conversing.is-choosing .assistant-identity { padding-block: .45rem; }
+  .assistant-home.is-conversing.is-choosing .nyx-mascot--presence { width: 78px; }
+  .assistant-topic-cards { padding-bottom: .5rem; }
+  .assistant-topic-cards button { min-height: 100px; padding: .7rem; }
+}
+@media (prefers-reduced-motion: reduce) { .assistant-topic-cards button { transition: none; } }
+.assistant-chat-starters button:disabled { opacity: .55; cursor: default; }

@@ -28,6 +28,14 @@ describe('Nyx activity', () => {
     expect(state(session)).toBe('idle')
   })
 
+  it('shows a distinct confirmed-save state then returns to idle', () => {
+    const session = makeSession()
+    startNyxActivity(session)('saved')
+    expect(state(session)).toBe('saved')
+    vi.advanceTimersByTime(RESPONSE_DURATION)
+    expect(state(session)).toBe('idle')
+  })
+
   it('prioritizes pending requests and never announces failures as responses', () => {
     const session = makeSession()
     const first = startNyxActivity(session)
@@ -62,3 +70,4 @@ describe('Nyx activity', () => {
     expect(state(session)).toBe('idle')
   })
 })
+

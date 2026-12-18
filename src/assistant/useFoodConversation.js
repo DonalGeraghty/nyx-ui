@@ -69,7 +69,7 @@ export function useFoodConversation(logout) {
       await logMeal(draft.analysis.items, draft.sourceMessage, { clientRequestId: draft.clientRequestId, eatenAt: draft.eatenAt })
       if (!session.active) return
       setChat(state => ({ ...state, draft: null, history: [], savePending: false, error: '', messages: [...state.messages, { role: 'assistant', content: 'Meal logged successfully.', receipt: draft.analysis }] }))
-      finish(true)
+      finish('saved')
     } catch (error) {
       if (!session.active) return
       if (error.status === 401) { logout(); return }

@@ -151,3 +151,10 @@
 
 .nyx-mascot--presence[data-nyx-state='awaiting'] { --nyx-period: 9s; }
 .nyx-mascot--presence[data-nyx-state='awaiting']::before { background: radial-gradient(ellipse, #ad64ff75, #6822dd25 43%, transparent 72%); }
+
+.nyx-mascot--presence[data-nyx-state='choosing']::before { background: radial-gradient(ellipse, #ad64ff90, #6822dd30 40%, transparent 72%); }
+.nyx-mascot--presence[data-nyx-state='saved']::before { background: radial-gradient(ellipse, #82cfac90, #58b68e40 40%, transparent 72%); }
+.nyx-mascot--presence[data-nyx-state='saved'] { --nyx-period: 1.6s; }
+
+.nyx-mascot--presence[data-nyx-state='listening'] { --nyx-period: 5s; }
+.nyx-mascot--presence[data-nyx-state='listening']::before { background: radial-gradient(ellipse, #b37aff80, #6822dd25 43%, transparent 72%); }
