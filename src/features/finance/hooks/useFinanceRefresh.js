@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import { useStoredState, useTabSession } from '../context/TabSessionContext.jsx'
+import { useStoredState, useTabSession } from '../../../context/TabSessionContext.jsx'
 import { emitNyxMotion } from '../../../assistant/motion/registry'
 import { syncNow } from '../services/finance.js'
 

@@ -203,16 +203,13 @@
 }
 .nyx-eye-cover { transition: opacity 120ms ease-out; }
 /* Cover the neutral eyes and their glow when switching to the happy expression. */
-.nyx-mascot:is([data-nyx-reaction='awakening'], [data-nyx-reaction='satisfaction'], [data-nyx-reaction='curiosity']) .nyx-eye-cover,
-.nyx-departure .nyx-eye-cover {
+.nyx-mascot:is([data-nyx-reaction='awakening'], [data-nyx-reaction='satisfaction'], [data-nyx-reaction='curiosity']) .nyx-eye-cover {
   background: radial-gradient(ellipse 14% 11% at 61% 53%, #05020a 78%, transparent 100%),
               radial-gradient(ellipse 9% 10% at 81.5% 53%, #05020a 75%, transparent 100%);
 }
 .nyx-mascot[data-nyx-gaze='true'] .nyx-eye-cover,
 .nyx-mascot[data-nyx-gaze='true'] .nyx-eye { opacity: 1; }
 .nyx-mascot:is([data-nyx-reaction='awakening'], [data-nyx-reaction='satisfaction'], [data-nyx-reaction='curiosity']) .nyx-eye-cover,
-.nyx-departure .nyx-eye-cover,
-.nyx-departure .nyx-smile,
 .nyx-mascot:is([data-nyx-reaction='awakening'], [data-nyx-reaction='satisfaction'], [data-nyx-reaction='curiosity']) .nyx-smile { opacity: 1; }
 .nyx-mascot[data-nyx-reaction='curiosity'] .nyx-mascot-touch { animation: nyx-curiosity 850ms ease-in-out; }
 .nyx-mascot[data-nyx-reaction='awakening'] .nyx-mascot-touch { animation: nyx-awaken 1500ms ease-in-out; }

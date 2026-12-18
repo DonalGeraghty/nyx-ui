@@ -1,24 +1,25 @@
-import { useStoredState, useTabSession } from '../context/TabSessionContext.jsx'
+import { useStoredState, useTabSession } from '../../../context/TabSessionContext.jsx'
 import { startNyxActivity } from '../../../assistant/activity.js'
 import { financeChat } from '../services/finance.js'
 
+const KEY = 'ask'
 const EMPTY_CHAT = { messages: [], input: '', busy: false, error: '', errorCode: '', meta: null, blockedQuestion: null }
 
 export function useAskConversation(refreshVersion) {
   const session = useTabSession()
-  const [chat, setChat] = useStoredState(session, 'ask', EMPTY_CHAT)
+  const [chat, setChat] = useStoredState(session, KEY, EMPTY_CHAT)
   const setInput = (input) => setChat((current) => ({ ...current, input }))
   const newConversation = () => {
-    session.requests.ask?.abort()
-    session.requests.ask = null
+    session.requests[KEY]?.abort()
+    session.setRequest(KEY, null)
     setChat({ ...EMPTY_CHAT })
-    session.positions.delete('ask')
+    session.positions.delete(KEY)
   }
   const send = async (question, consumeInput) => {
-    const current = session.get('ask', EMPTY_CHAT)
+    const current = session.get(KEY, EMPTY_CHAT)
     if (!question || current.busy) return
     const controller = new AbortController()
-    session.requests.ask = controller
+    session.setRequest(KEY, controller)
     const finishActivity = startNyxActivity(session, controller.signal)
     const previous = current.blockedQuestion ? current.messages.slice(0, -1) : current.messages
     const messages = [...previous, { role: 'user', content: question }]
@@ -26,12 +27,12 @@ export function useAskConversation(refreshVersion) {
     try {
       const history = previous.map(({ role, content }) => ({ role, content }))
       const result = await financeChat(question, history, controller.signal)
-      if (!controller.signal.aborted && session.requests.ask === controller) {
+      if (!controller.signal.aborted && session.requests[KEY] === controller) {
         setChat((state) => ({ ...state, messages: [...messages, { role: 'assistant', content: result.answer, meta: result.meta }], meta: result.meta }))
         finishActivity(true)
       }
     } catch (error) {
-      if (!controller.signal.aborted && session.requests.ask === controller) {
+      if (!controller.signal.aborted && session.requests[KEY] === controller) {
         setChat((state) => ({
           ...state,
           error: error.message || 'Could not get an answer',
@@ -41,16 +42,16 @@ export function useAskConversation(refreshVersion) {
       }
     } finally {
       finishActivity()
-      if (session.requests.ask === controller) {
-        session.requests.ask = null
+      if (session.requests[KEY] === controller) {
+        session.setRequest(KEY, null)
         setChat((state) => ({ ...state, busy: false }))
       }
     }
   }
   const ask = (event) => {
     event.preventDefault()
-    return send(session.get('ask', EMPTY_CHAT).input.trim(), true)
+    return send(session.get(KEY, EMPTY_CHAT).input.trim(), true)
   }
-  const retryQuestion = () => send(session.get('ask', EMPTY_CHAT).blockedQuestion?.question, false)
+  const retryQuestion = () => send(session.get(KEY, EMPTY_CHAT).blockedQuestion?.question, false)
   return { ...chat, setInput, ask, newConversation, retryQuestion }
 }

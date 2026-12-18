@@ -86,11 +86,6 @@
 .midnight .workspace-pages a[aria-current='page'] { background: var(--segment-fill); color: var(--segment-text); font-weight: 600; }
 .midnight .workspace-pages a[aria-current='page']::after { content: none; }
 .midnight .workspace-pages a:not([aria-current='page']):hover { background: #37333e; color: var(--text); }
-.midnight .workspace-header.is-compact .finance-refresh-toolbar {
-  grid-column: 3; grid-row: 1; justify-self: end; width: 44px; min-width: 44px; height: 44px;
-  margin: 0; padding: 0; border: 0; border-radius: 50%; color: var(--nav-accent);
-}
-.midnight .workspace-header.is-compact .finance-refresh-toolbar-label { display: none; }
 @media (max-width: 600px) {
   .midnight .workspace-header.is-compact .workspace-header-main { gap: .125rem; }
   .midnight .workspace-header.is-compact .workspace-pages a { font-size: .82rem; padding-inline: .5rem; }

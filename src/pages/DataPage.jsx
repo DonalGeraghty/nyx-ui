@@ -3,7 +3,7 @@ import { createClientRequestId } from '../utils/clientRequestId'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Ellipsis } from 'lucide-react'
-import { useTabScroll } from '../features/finance/context/TabSessionContext'
+import { useTabScroll } from '../context/TabSessionContext.jsx'
 import DayEntryGroup from '../components/DayEntryGroup'
 import NutritionEntryForm from '../components/NutritionEntryForm'
 import WeekNavigator, { formatWeekRange } from '../components/WeekNavigator'
@@ -18,6 +18,7 @@ import {
   updateMealEntry,
 } from '../services/nutrition'
 import { foodEntriesToCsv } from '../utils/csv'
+import { downloadText } from '../utils/download'
 import {
   addLocalDays,
   entryIsInPeriod,
@@ -210,19 +211,7 @@ function DataPage() {
         ? demoFoodEntries
         : toDisplayEntries(await listAllMeals())
       const csv = foodEntriesToCsv(exportEntries)
-      const blob = new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8' })
-      const downloadUrl = URL.createObjectURL(blob)
-      const link = document.createElement('a')
-
-      link.href = downloadUrl
-      link.download = 'nyx-food-entries-all.csv'
-      document.body.appendChild(link)
-      try {
-        link.click()
-      } finally {
-        link.remove()
-        URL.revokeObjectURL(downloadUrl)
-      }
+      downloadText('nyx-food-entries-all.csv', `\uFEFF${csv}`)
     } catch (requestError) {
       if (!handleUnauthorized(requestError)) {
         setError(requestError.message || 'Could not export nutrition history.')

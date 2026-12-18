@@ -2,7 +2,7 @@ import { fireEvent, render, screen, within, waitFor } from '@testing-library/rea
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import AssistantHome from './AssistantHome'
-import { TabSessionProvider } from '../features/finance/context/TabSessionContext'
+import { TabSessionProvider } from '../context/TabSessionContext.jsx'
 import { converseMeal, logMeal } from '../services/nutrition'
 import { financeChat } from '../features/finance/services/finance'
 

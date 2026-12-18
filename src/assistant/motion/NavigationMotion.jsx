@@ -1,6 +1,7 @@
 import { Component, useEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
-import { useTabSession } from '../../features/finance/context/TabSessionContext'
+import { useTabSession } from '../../context/TabSessionContext.jsx'
+import { assistantMode } from '../../config/assistant'
 import { emitNyxMotion } from './registry'
 import { reducedMotion } from './useNyxMotion'
 import { FLOW, mascotFlight } from './flow'
@@ -39,8 +40,7 @@ export default function NavigationMotion({ appRef, children }) {
   const { pathname, search } = useLocation()
   const session = useTabSession()
   const previous = useRef(null)
-  const topic = new URLSearchParams(search).get('ask')
-  const mode = pathname !== '/' ? 'dock' : topic === 'choose' ? 'choose' : ['food', 'finance'].includes(topic) ? 'chat' : 'home'
+  const mode = assistantMode(pathname, search)
 
   useEffect(() => {
     const before = previous.current

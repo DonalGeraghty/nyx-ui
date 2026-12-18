@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { useTabState } from '../features/finance/context/TabSessionContext'
+import { useTabState } from '../context/TabSessionContext.jsx'
 import { EMPTY_NYX_ACTIVITY, NYX_ACTIVITY_KEY, nyxActivityState } from '../assistant/activity'
 import { useNyxMotion, useNyxGaze } from '../assistant/motion/useNyxMotion'
 import NyxPortrait from './NyxPortrait'

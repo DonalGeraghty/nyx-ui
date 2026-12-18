@@ -1,4 +1,4 @@
-import { useTabState } from '../context/TabSessionContext.jsx'
+import { useTabState } from '../../../context/TabSessionContext.jsx'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useContentMotion } from '../../../assistant/motion/useContentMotion'
 import { extent, scaleBand, scaleLinear } from 'd3'

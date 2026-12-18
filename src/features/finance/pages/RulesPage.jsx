@@ -1,8 +1,8 @@
-import { useTabState, useTabScroll } from '../context/TabSessionContext.jsx'
+import { useTabState, useTabScroll } from '../../../context/TabSessionContext.jsx'
 import { useContentMotion } from '../../../assistant/motion/useContentMotion'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { downloadText } from '../lib/download.js'
+import { downloadText } from '../../../utils/download.js'
 import './RulesPage.css'
 import {
   RULE_ACTIONS, RULE_FIELDS, RULE_OPERATORS, RULE_SCOPES, RULE_STATUSES, RULE_TYPES,

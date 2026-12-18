@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import AskPage from './AskPage.jsx'
 import * as finance from '../services/finance.js'
 import { ApiError } from '../services/request.js'
-import { TabSessionProvider } from '../context/TabSessionContext.jsx'
+import { TabSessionProvider } from '../../../context/TabSessionContext.jsx'
 
 vi.mock('../services/finance.js', async (original) => {
   const module = await original()
