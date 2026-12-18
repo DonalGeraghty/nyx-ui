@@ -28,6 +28,11 @@ for (const marker of forbiddenProductionText) {
   if (scriptText.includes(marker)) throw new Error(`Production bundle contains dev marker: ${marker}`)
 }
 
+const version = JSON.parse(await readFile(new URL('version.json', distDirectory), 'utf8'))
+if (typeof version.buildId !== 'string' || !version.buildId || !scriptText.includes(version.buildId)) {
+  throw new Error('Production version metadata does not match the application bundle')
+}
+
 const assetBudgets = new Map([
   ['favicon-32.png', 100_000],
   ['favicon.ico', 300_000],

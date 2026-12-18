@@ -1,0 +1,38 @@
+.nyx-update-notice {
+  position: fixed;
+  z-index: 10000;
+  top: max(.75rem, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+  width: max-content;
+  max-width: calc(100vw - 1.5rem);
+  box-sizing: border-box;
+  padding: .5rem .75rem;
+  color: #f5f3ff;
+  background: #17131e;
+  border: 1px solid #55436f;
+  border-radius: .8rem;
+  box-shadow: 0 .25rem 1rem #0008;
+  font-size: .85rem;
+}
+.nyx-update-notice button {
+  min-height: 44px;
+  padding: .25rem .65rem;
+  border: 0;
+  border-radius: .5rem;
+  font: inherit;
+  cursor: pointer;
+}
+.nyx-update-notice .nyx-update-refresh {
+  background: #c8b3ff;
+  color: #110c1b;
+  font-weight: 600;
+}
+.nyx-update-notice .nyx-update-later {
+  color: #e3d8f6;
+  background: transparent;
+}
