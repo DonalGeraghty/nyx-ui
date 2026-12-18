@@ -1,5 +1,6 @@
 import { useTabState, useTabScroll } from '../context/TabSessionContext.jsx'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useContentMotion } from '../../../assistant/motion/useContentMotion'
 import PeriodPicker from '../components/PeriodPicker.jsx'
 import CashflowWaterfall from '../components/CashflowWaterfall.jsx'
 import { FinanceRefreshNotice } from '../components/FinanceRefresh.jsx'
@@ -63,18 +64,20 @@ export default function DashboardPage() {
   const gaps = data?.summary.gaps || []
   const selected = data?.summary.period
   const periodLabel = selected?.start ? `${monthLabel(selected.start)} — ${monthLabel(selected.end)}` : 'All recorded months'
-  return <main className="page dashboard-page">
+  const pageRef = useRef(null)
+  useContentMotion(pageRef, data, ready && !loading)
+  return <main ref={pageRef} className="page dashboard-page">
 
     <header className="dashboard-hero"><h1>Cash flow</h1></header>
     <section className="cashflow-panel" aria-labelledby="cashflow-heading" aria-busy={loading}>
-      <header className="cashflow-heading"><div><p className="cashflow-total-label">Net over this period {ready && data.meta.source === 'local_demo' && <span className="cashflow-demo">Demo data</span>}</p><h2 id="cashflow-heading" className={`cashflow-total${ready && Number(data.summary.adjusted_totals.net) < 0 ? ' is-negative' : ''}`}>{ready && data.flow.length && data.summary.adjusted_totals.net != null ? eur(data.summary.adjusted_totals.net) : '—'}</h2>{ready && <p className="cashflow-period">{periodLabel}</p>}</div><PeriodPicker period={period} setPeriod={selectPeriod} start={start} setStart={changeStart} end={end} setEnd={changeEnd} /></header>
+      <header className="cashflow-heading"><div><p className="cashflow-total-label">Net over this period {ready && data.meta.source === 'local_demo' && <span className="cashflow-demo">Demo data</span>}</p><h2 data-nyx-content id="cashflow-heading" className={`cashflow-total${ready && Number(data.summary.adjusted_totals.net) < 0 ? ' is-negative' : ''}`}>{ready && data.flow.length && data.summary.adjusted_totals.net != null ? eur(data.summary.adjusted_totals.net) : '—'}</h2>{ready && <p className="cashflow-period">{periodLabel}</p>}</div><PeriodPicker period={period} setPeriod={selectPeriod} start={start} setStart={changeStart} end={end} setEnd={changeEnd} /></header>
       {rangeError && <p className="dashboard-message" role="alert">{rangeError}</p>}
       {loading && !rangeError && !updating && <div className="cashflow-loading" role="status"><span /><p>Loading cash flow…</p></div>}
       <FinanceRefreshNotice state={refresh} needsData={needsData} hasData={Boolean(data || refresh.sync)}
         updating={updating} connectionCode={error?.code} />
       {showError && !rangeError && <div className="dashboard-message is-error" role="alert"><p>{error.message}</p><button className="secondary-button" type="button" onClick={() => setRetry((current) => current + 1)}>Try again</button></div>}
       {ready && <>
-        <div className="waterfall-legend" aria-label="Chart legend"><span><i className="legend-positive" />Positive cash flow</span><span><i className="legend-negative" />Negative cash flow</span><span><i className="legend-total" />Net total</span></div>
+        <div data-nyx-content className="waterfall-legend" aria-label="Chart legend"><span><i className="legend-positive" />Positive cash flow</span><span><i className="legend-negative" />Negative cash flow</span><span><i className="legend-total" />Net total</span></div>
         {gaps.length > 0 && <p className="dashboard-message">No coverage for {gaps.map(monthLabel).join(', ')}. These are gaps, not zero activity; the chart shows recorded months only.</p>}
         {data.status.stale && refresh.phase === 'idle' && <p className="dashboard-message">Showing your last import. The latest refresh failed.</p>}
         <CashflowWaterfall data={data.flow} total={data.summary.adjusted_totals.net} meta={data.meta} />

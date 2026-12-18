@@ -1,5 +1,6 @@
 import { useTabState } from '../context/TabSessionContext.jsx'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useContentMotion } from '../../../assistant/motion/useContentMotion'
 import { extent, scaleBand, scaleLinear } from 'd3'
 import { getCashflowBreakdown } from '../services/finance.js'
 import { eur, eurCents, monthLabel } from '../lib/finance.js'
@@ -26,6 +27,7 @@ export default function CashflowWaterfall({ data, total, meta }) {
   const backButton = useRef(null)
   const monthButtons = useRef(new Map())
   const scroll = useRef(null)
+  useContentMotion(scroll, selectedMonth ? detail : data, !selectedMonth || Boolean(detail && !detail.error), 'svg')
   const [savedScroll, setSavedScroll] = useTabState('dashboard.monthScroll', 0)
   const selected = data.find((row) => row.month === selectedMonth)
   useEffect(() => {

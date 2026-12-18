@@ -1,5 +1,6 @@
 import { useTabState, useTabScroll } from '../context/TabSessionContext.jsx'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useContentMotion } from '../../../assistant/motion/useContentMotion'
 import { useLocation } from 'react-router-dom'
 import PeriodPicker from '../components/PeriodPicker.jsx'
 import { FinanceRefreshNotice } from '../components/FinanceRefresh.jsx'
@@ -64,9 +65,11 @@ export default function TransactionsPage() {
   const ready = data?.viewKey === viewKey && (!loading || updating) && !isWorkbookConnectionError(error?.code)
   const needsData = error?.code === 'sync_required'
   const showError = error && !needsData && !isWorkbookConnectionError(error.code)
+  const pageRef = useRef(null)
+  useContentMotion(pageRef, data, ready && !loading)
 
   return (
-    <main className="page finance-page">
+    <main ref={pageRef} className="page finance-page">
 
       <section className="page-hero">
         <h1>Ledger</h1>
@@ -108,7 +111,7 @@ export default function TransactionsPage() {
         {loading && !updating && <p role="status">Loading transactions…</p>}
         {ready && (
           <>
-            <div className="finance-table-scroll" data-tab-scroll="ledger" role="region" aria-label="Ledger transactions, scroll horizontally for more columns" tabIndex={0}><table className="finance-table">
+            <div data-nyx-content className="finance-table-scroll" data-tab-scroll="ledger" role="region" aria-label="Ledger transactions, scroll horizontally for more columns" tabIndex={0}><table className="finance-table">
               <caption>{data.total} matching rows · snapshot {data.meta.snapshot_id?.slice(0, 8)}… · rule set v{data.meta.rule_set_version}</caption>
               <thead>
                 <tr><th>Date</th><th>ID</th><th>Description</th><th>Merchant</th><th>Category</th><th>Original amount</th><th>Budget amount</th><th>Type</th><th>Rule</th></tr>

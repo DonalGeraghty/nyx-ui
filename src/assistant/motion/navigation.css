@@ -1,13 +1,37 @@
-/* Native-feeling entrances without delaying router navigation or data loading. */
-.midnight > .assistant-home:not(.is-conversing),
-.midnight > .content-page,
-.midnight > .feature-habits,
-.midnight > .feature-finance > main {
-  animation: nyx-workspace-in 250ms cubic-bezier(.2,.8,.2,1) both;
+/* Shared motion tokens and feedback. Page entrances are coordinated by MotionOutlet. */
+.midnight {
+  --motion-press: 90ms;
+  --motion-reveal: 180ms;
+  --motion-ease: cubic-bezier(.2,.8,.2,1);
 }
 .assistant-home .assistant-topic-cards { animation: nyx-assistant-in 280ms cubic-bezier(.2,.8,.2,1) both; }
-.assistant-home .assistant-area, .assistant-ask-trigger, .workspace-pages a { transition: transform 90ms ease-out, background-color 150ms ease-out; }
-.assistant-home .assistant-area:active, .assistant-ask-trigger:active, .workspace-pages a:active { transform: scale(.98); }
+/* Independent scale avoids clobbering existing hover transforms. Hold controls
+   and the animated portrait own their specialised feedback. */
+.midnight :is(button, summary, .assistant-area, .assistant-ask-trigger, .workspace-pages a, a.workspace-brand, a.workspace-settings, a.primary-button, a.secondary-button, a.finance-refresh-action):not(:where(.hold-button, .nyx-mascot-touch)) {
+  transition: scale var(--motion-press) var(--motion-ease), transform var(--motion-press) var(--motion-ease),
+    background-color 150ms ease, border-color 150ms ease, color 150ms ease, opacity 150ms ease;
+}
+.midnight :is(button, summary, .assistant-area, .assistant-ask-trigger, .workspace-pages a, a.workspace-brand, a.workspace-settings, a.primary-button, a.secondary-button, a.finance-refresh-action):not(:where(.hold-button, .nyx-mascot-touch, :disabled, [aria-disabled='true'])):active {
+  scale: .975;
+}
+
+/* Feedback follows the actual appearance of a form, menu, result or error. */
+.midnight :is(.entry-editor, .rules-import-summary, .rules-history, .settings-message, .account-delete-error,
+  .content-error, .data-period-notice, .finance-refresh-row, .habit-error, .habit-sync-error, .message-response,
+  .assistant-topic-menu, .rules-export-menu) {
+  animation: nyx-content-reveal var(--motion-reveal) var(--motion-ease);
+}
+.midnight details[open] > :not(:where(summary, .assistant-topic-menu, .rules-export-menu)) {
+  animation: nyx-content-reveal var(--motion-reveal) var(--motion-ease);
+}
+.midnight dialog[open] { animation: nyx-modal-in 220ms var(--motion-ease); }
+.midnight dialog[open]::backdrop { animation: nyx-backdrop-in 180ms ease-out; }
+.midnight .habit-tile, .midnight .habit-calendar-day {
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+@keyframes nyx-content-reveal { from { opacity: .65; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes nyx-modal-in { from { opacity: 0; scale: .985; translate: 0 8px; } to { opacity: 1; scale: 1; translate: none; } }
+@keyframes nyx-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
 .nyx-departure {
   position: fixed;
   z-index: 20;
@@ -23,16 +47,13 @@
   right: max(.75rem, env(safe-area-inset-right));
   animation: nyx-confirm 1500ms ease-in-out both;
 }
-@keyframes nyx-workspace-in { from { opacity: .35; transform: translateX(10px); } to { opacity: 1; transform: none; } }
 @keyframes nyx-assistant-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes nyx-depart { from { opacity: .95; transform: scale(1); } to { opacity: 0; transform: translateY(-12px) scale(.86) rotate(-3deg); } }
 @keyframes nyx-confirm { 0%, 100% { opacity: 0; transform: translateY(5px) scale(.92); } 20%, 75% { opacity: 1; transform: translateY(0) scale(1); } }
-@media (min-width: 800px) {
-  @keyframes nyx-workspace-in { from { opacity: .45; transform: translateY(5px); } to { opacity: 1; transform: none; } }
-}
 @media (prefers-reduced-motion: reduce) {
-  .midnight > .assistant-home, .midnight > .content-page, .midnight > .feature-habits,
-  .midnight > .feature-finance > main, .assistant-home .assistant-topic-cards { animation: none !important; }
-  .assistant-home .assistant-area, .assistant-ask-trigger, .workspace-pages a { transition: none; transform: none !important; }
+  .midnight :is(button, summary, .assistant-area, .assistant-ask-trigger, .workspace-pages a, a.workspace-brand, a.workspace-settings, a.primary-button, a.secondary-button, a.finance-refresh-action):not(:where(.hold-button, .nyx-mascot-touch)) { transition: none; scale: 1 !important; }
+  .midnight :is(.entry-editor, .rules-import-summary, .rules-history, .settings-message, .account-delete-error, .content-error, .data-period-notice, .finance-refresh-row, .habit-error, .habit-sync-error, .message-response, .assistant-topic-menu, .rules-export-menu, .assistant-topic-cards),
+  .midnight details[open] > :not(summary), .midnight dialog[open], .midnight dialog[open]::backdrop { animation: none !important; }
+  .midnight .habit-tile, .midnight .habit-calendar-day { transition: none; }
   .nyx-departure { display: none; }
 }

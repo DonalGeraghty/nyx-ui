@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useContentMotion } from '../assistant/motion/useContentMotion'
 import { useAuth } from '../context/AuthContext'
 import { useTabScroll } from '../features/finance/context/TabSessionContext'
 import { demoFoodEntries } from '../data/foodEntries'
@@ -33,7 +34,7 @@ function TargetSettings({ targets, onSave }) {
 }
 
 function Consistency({ days, targets, summary }) {
-  return <section className="nutrition-panel"><h2>Weekly consistency</h2><p>Based on past days with recorded meals; logging may be incomplete.</p>
+  return <section data-nyx-content className="nutrition-panel"><h2>Weekly consistency</h2><p>Based on past days with recorded meals; logging may be incomplete.</p>
     <div className="nutrition-consistency"><span/>{days.map(d => <span key={d.key}>{d.label}</span>)}
       {['calories','protein'].map(metric => <div key={metric} style={{display:'contents'}}><span>{metric === 'calories'?'Calories':'Protein'}</span>{days.map(d => {
         const met = targetMet(d,metric,targets)
@@ -45,7 +46,7 @@ function Consistency({ days, targets, summary }) {
 }
 
 function DayDetail({ day, targets }) {
-  return <section className="nutrition-panel"><h2>{day.label} overview</h2><p>{day.key} · {day.status}</p>
+  return <section data-nyx-detail className="nutrition-panel"><h2>{day.label} overview</h2><p>{day.key} · {day.status}</p>
     {day.calories === null ? <p>No meals recorded.</p> : <>
       <p><strong>{day.calories.toLocaleString()} kcal · {day.protein} g protein</strong></p>
       <p>{day.calories < targets.calorieMin ? (targets.calorieMin-day.calories).toLocaleString()+' kcal below lower target' : day.calories > targets.calorieMax ? (day.calories-targets.calorieMax).toLocaleString()+' kcal above upper target' : 'Calories within range'} · {targetMet(day,'protein',targets)?'Protein goal reached':Math.round((targets.proteinMin-day.protein)*10)/10+' g to protein goal'}{day.status==='in progress'?' (so far today)':''}</p>
@@ -86,21 +87,24 @@ function WeeklyDashboard({ user, logout }) {
   const days = aggregateWeek(loaded ? result.entries || [] : [],period,now)
   const summary = weeklySummary(days,targets)
   const day = days.find(d => d.key === selected) || days[0]
+  const pageRef = useRef(null)
+  useContentMotion(pageRef, result, loaded && !result?.error)
+  useContentMotion(pageRef, day.key, loaded && !result?.error, '[data-nyx-detail]')
   const showPeriod = date => {
     const next = weekPeriodFor(date)
     if (next.key > currentPeriod.key) return
     setWeek(next.key)
     setSelected(next.key === currentPeriod.key ? localDateKey(now) : next.key)
   }
-  return <main className="content-page"><div className="content-inner weekly-nutrition">
+  return <main ref={pageRef} className="content-page"><div className="content-inner weekly-nutrition">
     <header><h1>Weekly nutrition</h1></header>
     <WeekNavigator period={period} current={week===currentPeriod.key} loading={!loaded} onPrevious={()=>showPeriod(addLocalDays(period.start,-7))} onNext={()=>showPeriod(addLocalDays(period.start,7))} onCurrent={()=>showPeriod(currentPeriod.start)}/>
     {!loaded ? <div className="midnight-skeleton" role="status"><span>Loading this week…</span><i aria-hidden="true"/><i aria-hidden="true"/></div> : result.error ? <div role="alert"><p>{result.error}</p><button className="nutrition-action" onClick={()=>setRetry(n=>n+1)}>Try again</button></div> : <>
       {result.truncated && <p role="alert">This week contains more than 500 entries. Totals may be incomplete.</p>}
-      <div className="nutrition-summary">
+      <div data-nyx-content className="nutrition-summary">
         {[['Average calories',summary.calories,'kcal','#b48af4'],['Average protein',summary.protein,'g','#87cbb6'],['Calories in range',summary.count?summary.caloriesMet+'/'+summary.count:null,'days','#92d7b6'],['Protein goal met',summary.count?summary.proteinMet+'/'+summary.count:null,'days','#92d7b6']].map(([label,value,unit,color])=><div className="nutrition-panel" key={label}><small>{label}</small><strong style={{color}}>{value?.toLocaleString() ?? '—'}</strong><small>{unit} · past logged days</small></div>)}
       </div>
-      <div className="nutrition-layout">{['calories','protein'].map(metric=><NutritionTargetChart key={metric} days={days} metric={metric} targets={targets} selected={day.key} onSelect={setSelected}/>)}</div>
+      <div data-nyx-content className="nutrition-layout">{['calories','protein'].map(metric=><NutritionTargetChart key={metric} days={days} metric={metric} targets={targets} selected={day.key} onSelect={setSelected}/>)}</div>
       <div className="nutrition-layout"><Consistency days={days} targets={targets} summary={summary}/><DayDetail day={day} targets={targets}/></div>
     </>}
     <TargetSettings targets={targets} onSave={saveTargets}/>
