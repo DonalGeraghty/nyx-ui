@@ -1,3 +1,4 @@
+import { createClientRequestId } from '../utils/clientRequestId'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Ellipsis } from 'lucide-react'
@@ -159,8 +160,7 @@ function DataPage() {
     setSaving(true)
     setError('')
     setNotice(null)
-    const clientRequestId = globalThis.crypto?.randomUUID?.()
-      || `${Date.now()}-${Math.random().toString(16).slice(2)}`
+    const clientRequestId = createClientRequestId()
     const requestPayload = {
       ...payload,
       clientRequestId,
