@@ -1,18 +1,23 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import AssistantHome from './AssistantHome'
+import { TabSessionProvider } from '../features/finance/context/TabSessionContext'
+import { converseMeal, logMeal } from '../services/nutrition'
+import { financeChat } from '../features/finance/services/finance'
 
-function renderHome() {
-  const { container } = render(<MemoryRouter><AssistantHome /></MemoryRouter>)
-  // jsdom lacks the native dialog methods. The browser owns modal behavior;
-  // simulate the open/close state here to test our controls and destinations.
-  const dialog = container.querySelector('dialog')
-  dialog.showModal = vi.fn(() => { dialog.open = true })
-  dialog.close = vi.fn(() => { dialog.open = false; fireEvent(dialog, new Event('close')) })
-  return { container, dialog }
+vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ user: {}, logout: vi.fn() }) }))
+vi.mock('../services/nutrition', () => ({ converseMeal: vi.fn(), logMeal: vi.fn() }))
+vi.mock('../features/finance/services/finance', () => ({ financeChat: vi.fn(), syncNow: vi.fn() }))
+const meal = { items: [{ food: 'Dal', portion: '300g', calories: 300, protein_g: 20 }], total_calories: 300, total_protein_g: 20, confidence: 'medium', assumptions: [], needs_clarification: false }
+function renderHome() { return render(<MemoryRouter><TabSessionProvider><AssistantHome /></TabSessionProvider></MemoryRouter>) }
+function openTopic(topic) { fireEvent.click(screen.getByRole('button', { name: 'Ask Nyx' })); fireEvent.click(screen.getByRole('button', { name: topic })) }
+function foodMessage(text) {
+  fireEvent.change(screen.getByLabelText('Message Nyx about food'), { target: { value: text } })
+  fireEvent.click(screen.getByRole('button', { name: 'Send food message' }))
 }
 
+beforeEach(() => { vi.clearAllMocks(); vi.spyOn(window, 'scrollTo').mockImplementation(() => {}); converseMeal.mockResolvedValue(meal); logMeal.mockResolvedValue({ id: 'one' }) })
 describe('Nyx assistant home', () => {
   it('keeps one model-independent identity and links to all existing workspaces', () => {
     const { container } = renderHome()
@@ -24,28 +29,74 @@ describe('Nyx assistant home', () => {
     expect(within(workspaces).getByRole('link', { name: /Habits/ })).toHaveAttribute('href', '/habits')
   })
 
-  it('opens a modal with only the currently supported AI actions', () => {
-    const { dialog } = renderHome()
-    const trigger = screen.getByRole('button', { name: 'Ask Nyx' })
-    expect(dialog.open).toBe(false)
-    fireEvent.click(trigger)
-    expect(dialog.showModal).toHaveBeenCalledOnce()
-    const sheet = screen.getByRole('dialog', { name: 'Ask Nyx' })
-    expect(within(sheet).getByRole('link', { name: /Analyze a meal/ })).toHaveAttribute('href', '/nutrition')
-    expect(within(sheet).getByRole('link', { name: /Ask about your finances/ })).toHaveAttribute('href', '/finance/ask')
-    fireEvent.click(within(sheet).getByRole('button', { name: 'Close Ask Nyx' }))
-    expect(dialog.open).toBe(false)
-    expect(trigger).toHaveFocus()
+  it('opens conversation mode on home, hides workspaces, and restores them on return', () => {
+    const { container } = renderHome()
+    fireEvent.click(screen.getByRole('button', { name: 'Ask Nyx' }))
+    expect(container.querySelector('main')).toHaveClass('is-conversing')
+    expect(screen.queryByRole('navigation', { name: 'Your workspaces' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Food' })).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Finance' })).toBeVisible()
+    fireEvent.click(screen.getByRole('button', { name: 'Return to Nyx home' }))
+    expect(screen.getByRole('navigation', { name: 'Your workspaces' })).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Ask Nyx' })).toHaveFocus()
   })
 
-  it('closes the sheet on choosing an action or tapping the backdrop', () => {
-    const { dialog } = renderHome()
-    const trigger = screen.getByRole('button', { name: 'Ask Nyx' })
-    fireEvent.click(trigger)
-    fireEvent.click(dialog)
-    expect(dialog.open).toBe(false)
-    fireEvent.click(trigger)
-    fireEvent.click(screen.getByRole('link', { name: /Analyze a meal/ }))
-    expect(dialog.open).toBe(false)
+  it('refines the full meal across turns and saves only the latest approved draft', async () => {
+    const updated = { ...meal, items: [{ ...meal.items[0], portion: '150g', calories: 150, protein_g: 10 }], total_calories: 150, total_protein_g: 10 }
+    converseMeal.mockResolvedValueOnce(meal).mockResolvedValueOnce(updated)
+    renderHome(); openTopic('Food'); foodMessage('A bowl of dal')
+    await screen.findByRole('region', { name: 'Current meal draft' })
+    expect(logMeal).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Refine' }))
+    expect(screen.getByLabelText('Message Nyx about food')).toHaveFocus()
+    foodMessage('Actually 150g')
+    await waitFor(() => expect(screen.getByRole('region', { name: 'Current meal draft' })).toHaveTextContent('150g'))
+    expect(converseMeal).toHaveBeenLastCalledWith('Actually 150g', [ { role: 'user', content: 'A bowl of dal' }, { role: 'assistant', content: expect.stringContaining('300g') } ], expect.any(AbortSignal))
+    expect(logMeal).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Accept & log' }))
+    await screen.findByText('Meal logged successfully.')
+    expect(logMeal).toHaveBeenCalledOnce()
+    expect(logMeal).toHaveBeenCalledWith(updated.items, 'A bowl of dal\nActually 150g', expect.objectContaining({ clientRequestId: expect.any(String), eatenAt: expect.any(String) }))
+    expect(screen.queryByRole('region', { name: 'Current meal draft' })).not.toBeInTheDocument()
+  })
+
+  it('retains a draft while switching topics and discards without saving', async () => {
+    renderHome(); openTopic('Food'); foodMessage('Dal')
+    await screen.findByRole('region', { name: 'Current meal draft' })
+    fireEvent.click(screen.getByRole('button', { name: 'Finance' }))
+    await screen.findByLabelText('Ask a finance question')
+    fireEvent.click(screen.getByRole('button', { name: 'Food' }))
+    expect(screen.getByRole('region', { name: 'Current meal draft' })).toBeVisible()
+    fireEvent.click(screen.getByRole('button', { name: 'Discard entry' }))
+    expect(screen.getByText('Draft discarded. Nothing was saved.')).toBeVisible()
+    expect(logMeal).not.toHaveBeenCalled()
+    foodMessage('An apple')
+    await screen.findByRole('region', { name: 'Current meal draft' })
+    expect(converseMeal).toHaveBeenLastCalledWith('An apple', [], expect.any(AbortSignal))
+  })
+
+  it('retries an uncertain save with the same idempotency key and timestamp', async () => {
+    logMeal.mockRejectedValueOnce(new Error('Network failed')).mockResolvedValueOnce({ id: 'one' })
+    renderHome(); openTopic('Food'); foodMessage('Dal')
+    await screen.findByRole('region', { name: 'Current meal draft' })
+    fireEvent.click(screen.getByRole('button', { name: 'Accept & log' }))
+    await screen.findByRole('alert')
+    expect(screen.getByLabelText('Message Nyx about food')).toBeDisabled()
+    fireEvent.click(screen.getByRole('button', { name: 'Retry logging' }))
+    await screen.findByText('Meal logged successfully.')
+    expect(logMeal.mock.calls[0]).toEqual(logMeal.mock.calls[1])
+  })
+
+  it('uses the existing read-only finance chat with previous turns', async () => {
+    financeChat.mockResolvedValueOnce({ answer: 'First answer' }).mockResolvedValueOnce({ answer: 'Follow-up answer' })
+    renderHome(); openTopic('Finance')
+    fireEvent.change(await screen.findByLabelText('Ask a finance question'), { target: { value: 'How much did I spend?' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Send finance message' }))
+    await screen.findByText('First answer')
+    fireEvent.change(screen.getByLabelText('Ask a finance question'), { target: { value: 'And last week?' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Send finance message' }))
+    await screen.findByText('Follow-up answer')
+    expect(financeChat).toHaveBeenLastCalledWith('And last week?', [{ role: 'user', content: 'How much did I spend?' }, { role: 'assistant', content: 'First answer' }], expect.any(AbortSignal))
+    expect(screen.queryByRole('button', { name: 'Accept & log' })).not.toBeInTheDocument()
   })
 })

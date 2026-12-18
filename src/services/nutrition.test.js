@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   analyzeMeal,
+  converseMeal,
   createMealEntry,
   listAllMeals,
   listMealsForPeriod,
@@ -12,6 +13,7 @@ const { authFetchMock } = vi.hoisted(() => ({ authFetchMock: vi.fn() }))
 vi.mock('../config/api', () => ({
   API_ENDPOINTS: {
     NUTRITION_ANALYZE: '/api/nutrition/analyze',
+    NUTRITION_CONVERSATION: '/api/nutrition/conversation',
     NUTRITION_ENTRIES: '/api/nutrition/entries',
   },
   authFetch: authFetchMock,
@@ -28,6 +30,17 @@ function response(data, { ok = true, status = 200 } = {}) {
 describe('nutrition service errors', () => {
   beforeEach(() => {
     authFetchMock.mockReset()
+  })
+
+  it('sends prior turns separately to the conversation endpoint', async () => {
+    const history = [{ role: 'user', content: 'Dal' }, { role: 'assistant', content: 'How much?' }]
+    const controller = new AbortController()
+    authFetchMock.mockResolvedValue(response({ analysis: { items: [] } }))
+    await expect(converseMeal('300g', history, controller.signal)).resolves.toEqual({ items: [] })
+    expect(authFetchMock).toHaveBeenCalledWith('/api/nutrition/conversation', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: '300g', history }), signal: controller.signal,
+    })
   })
 
   it('propagates provider and model metadata from AI request failures', async () => {
@@ -171,3 +184,4 @@ describe('nutrition service errors', () => {
     )
   })
 })
+

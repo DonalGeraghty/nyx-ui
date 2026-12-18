@@ -148,3 +148,6 @@
   .nyx-mascot--presence::before { opacity: .65; }
   .nyx-presence-energy i { opacity: .35; }
 }
+
+.nyx-mascot--presence[data-nyx-state='awaiting'] { --nyx-period: 9s; }
+.nyx-mascot--presence[data-nyx-state='awaiting']::before { background: radial-gradient(ellipse, #ad64ff75, #6822dd25 43%, transparent 72%); }

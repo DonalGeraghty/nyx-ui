@@ -13,6 +13,7 @@ export const API_ENDPOINTS = {
   AI_SETTINGS: '/api/user/ai-settings',
   AI_CREDENTIALS: '/api/user/ai-credentials',
   NUTRITION_ANALYZE: '/api/nutrition/analyze',
+  NUTRITION_CONVERSATION: '/api/nutrition/conversation',
   NUTRITION_ENTRIES: '/api/nutrition/entries',
 }
 
@@ -43,3 +44,4 @@ export async function authFetch(path, options = {}) {
   if (token) headers.Authorization = `Bearer ${token}`
   return fetch(`${API_BASE_URL}${path}`, { ...options, headers })
 }
+
