@@ -1,5 +1,5 @@
 import sharp from 'sharp'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 
 const filePath = (relativePath) => fileURLToPath(new URL(relativePath, import.meta.url))
@@ -14,11 +14,33 @@ const corner = await sharp(source)
   .toBuffer()
 const maskableBackground = { r: corner[0], g: corner[1], b: corner[2], alpha: 1 }
 const maskableArtwork = await sharp(source)
-  .resize(410, 410, { fit: 'fill', kernel: sharp.kernel.lanczos3 })
+  .resize(360, 360, { fit: 'fill', kernel: sharp.kernel.lanczos3 })
   .png()
   .toBuffer()
 
+// ICO contains PNG frames so the legacy browser asset stays in sync too.
+const icoSizes = [16, 32, 48, 64, 128, 256]
+const icoFrames = await Promise.all(icoSizes.map((size) =>
+  sharp(source).resize(size, size, { fit: 'cover' }).png().toBuffer()
+))
+const icoHeader = Buffer.alloc(6 + icoFrames.length * 16)
+icoHeader.writeUInt16LE(1, 2)
+icoHeader.writeUInt16LE(icoFrames.length, 4)
+let offset = icoHeader.length
+for (const [index, frame] of icoFrames.entries()) {
+  const entry = 6 + index * 16
+  const size = icoSizes[index]
+  icoHeader[entry] = size === 256 ? 0 : size
+  icoHeader[entry + 1] = icoHeader[entry]
+  icoHeader.writeUInt16LE(1, entry + 4)
+  icoHeader.writeUInt16LE(32, entry + 6)
+  icoHeader.writeUInt32LE(frame.length, entry + 8)
+  icoHeader.writeUInt32LE(offset, entry + 12)
+  offset += frame.length
+}
+
 await Promise.all([
+  writeFile(filePath('../public/favicon.ico'), Buffer.concat([icoHeader, ...icoFrames])),
   sharp(source)
     .resize(32, 32, { fit: 'cover' })
     .png({ compressionLevel: 9, palette: true })
