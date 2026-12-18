@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { Ellipsis } from 'lucide-react'
+import { useTabScroll } from '../features/finance/context/TabSessionContext'
 import DayEntryGroup from '../components/DayEntryGroup'
 import NutritionEntryForm from '../components/NutritionEntryForm'
 import WeekNavigator, { formatWeekRange } from '../components/WeekNavigator'
@@ -54,6 +56,7 @@ function DataPage() {
 
   const groups = useMemo(() => groupEntriesByLocalDay(entries), [entries])
   const totals = useMemo(() => totalNutrition(entries), [entries])
+  useTabScroll('nutrition-diary:' + selectedWeek, !loading)
   const todayTotals = groups.find(group => group.key === localDateKey(now))?.totals
 
   const handleUnauthorized = useCallback((requestError) => {
@@ -232,17 +235,15 @@ function DataPage() {
         <div className="data-page-heading">
           <div>
             <h1>Food diary</h1>
-            <p>Meals and nutrition by day</p>
+
           </div>
           <div className="data-heading-actions">
-            <button
-              type="button"
-              className="data-export-button"
-              onClick={handleExport}
-              disabled={exporting}
-            >
-              {exporting ? 'Exporting…' : 'Export all CSV'}
-            </button>
+            <details className="midnight-diary-more">
+              <summary aria-label="More diary actions"><Ellipsis size={22} aria-hidden="true" /></summary>
+              <button type="button" className="data-export-button" onClick={handleExport} disabled={exporting}>
+                {exporting ? 'Exporting…' : 'Export all CSV'}
+              </button>
+            </details>
             {!user?.isDemo && (
               <button
                 type="button"
@@ -261,7 +262,6 @@ function DataPage() {
             <div><small>Protein today</small><strong>{todayTotals?.protein ?? 0} <span>g</span></strong></div>
           </section>
         )}
-        <Link className="midnight-inline-action" to="/nutrition">Describe a meal to Nyx <span aria-hidden="true">→</span></Link>
         <WeekNavigator
           period={period}
           current={current}
@@ -271,14 +271,14 @@ function DataPage() {
           onCurrent={() => showPeriod(currentPeriod.start)}
         />
 
-        <section className="data-period-summary" aria-label="Selected period totals">
+        {!loading && !error && <section className="data-period-summary" aria-label="Selected period totals">
           <div><span>Entries</span><strong>{totals.meals}</strong></div>
           <div>
             <span>Calories</span>
             <strong>{totals.calories.toLocaleString()} kcal</strong>
           </div>
           <div><span>Protein</span><strong>{totals.protein} g</strong></div>
-        </section>
+        </section>}
 
         {error && <p className="content-error" role="alert">{error}</p>}
         {notice && (
@@ -308,7 +308,7 @@ function DataPage() {
         )}
 
         {loading ? (
-          <div className="data-period-state" role="status">Loading this week…</div>
+          <div className="data-period-state midnight-skeleton" role="status"><span>Loading this week…</span><i aria-hidden="true"/><i aria-hidden="true"/></div>
         ) : groups.length ? (
           <div className="data-day-groups">
             {groups.map((group) => (
@@ -328,6 +328,7 @@ function DataPage() {
             <span>Choose another week or add a nutrition entry.</span>
           </div>
         )}
+        <Link className="midnight-inline-action diary-composer" to="/nutrition">Describe a meal to Nyx <span aria-hidden="true">→</span></Link>
       </div>
     </main>
   )

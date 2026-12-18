@@ -1,3 +1,4 @@
+import { useTabScroll } from '../features/finance/context/TabSessionContext'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
@@ -5,6 +6,7 @@ import { analyzeMeal, logMeal } from '../services/nutrition'
 import { aiRequestError } from '../utils/aiErrors'
 
 function NyxHome() {
+  useTabScroll('nutrition-log')
   const { user, logout } = useAuth()
   const demo = user?.isDemo || user?.isJanusDemo
   const [message, setMessage] = useState('')
@@ -130,7 +132,7 @@ function NyxHome() {
           <section className="message-response" aria-live="polite">
             <div className="meal-result-heading">
               <div>
-                <p className="home-eyebrow">Ready to review</p>
+                
                 <h2>Estimated nutrition</h2>
                 <p className="meal-confidence">Confidence: {analysis.confidence}</p>
               </div>

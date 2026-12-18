@@ -1,3 +1,4 @@
+import { useTabScroll } from '../../finance/context/TabSessionContext'
 import { useEffect, useRef, useState } from 'react'
 import HabitHoldButton from '../components/HabitHoldButton.jsx'
 import HabitEditor from '../components/HabitEditor.jsx'
@@ -32,6 +33,7 @@ function LabelsManager({ type, items, busy, mutate }) {
 
 export default function HabitTracker({ page, store, onPage }) {
   const { state, checkins, loading, busy: storeBusy, mutate, loadRange, retry } = store
+  useTabScroll('habits:' + page, !loading)
   const [savingHabit, setSavingHabit] = useState(false)
   const busy = storeBusy || savingHabit
   const [clock, setClock] = useState(() => new Date())
@@ -104,7 +106,7 @@ export default function HabitTracker({ page, store, onPage }) {
       <p>{page === 'today' ? 'A little each day. Hold a button to mark it done.' : page === 'habits' ? 'Build routines that fit your life. Arrange them your way.' : 'See what you did, and where to begin again.'}</p>
     </section>
     {notice && <p className="habit-error" role="alert">{notice}</p>}
-    {loading ? <section className="empty-state" role="status"><h2>Loading your habits.</h2></section> : <>
+    {loading ? <section className="midnight-skeleton" role="status"><span>Loading your habits.</span><i aria-hidden="true"/><i aria-hidden="true"/></section> : <>
       {page === 'today' && <><div className="habit-toolbar"><div className="midnight-habit-progress"><span className="eyebrow" role="status">{completeCount} / {due.length} complete</span><progress aria-label="Today’s habit progress" value={completeCount} max={due.length || 1}/></div><button type="button" className="primary-button" onClick={() => setEditor({})}>New habit <Icon name="arrow" size={18} /></button></div>
         <div className="habit-today-desktop-filters"><Filters state={state} filter={filter} onChange={setFilter} /></div>
         <details className="habit-today-mobile-filters"><summary>Filters <span>{filter.category || filter.group ? `${Number(Boolean(filter.category)) + Number(Boolean(filter.group))} active` : 'All habits'}</span></summary><Filters state={state} filter={filter} onChange={setFilter} /></details>

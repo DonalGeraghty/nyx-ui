@@ -126,7 +126,7 @@ describe('DataPage weekly history', () => {
     expect(screen.getByText('1,440 kcal')).toBeInTheDocument()
     expect(screen.getByText('102 g', { selector: '.data-period-summary strong' })).toBeInTheDocument()
 
-    const tuesdayTable = screen.getByRole('table', { name: 'Entries for Tuesday, 28 July' })
+    const tuesdayTable = screen.getByRole('list', { name: 'Entries for Tuesday, 28 July' })
     expect(within(tuesdayTable).getByText('Chicken salad (1 serving)')).toBeInTheDocument()
     expect(within(tuesdayTable).getByText('Porridge (1 serving)')).toBeInTheDocument()
 
@@ -221,6 +221,7 @@ describe('DataPage weekly history', () => {
     URL.createObjectURL = vi.fn(() => 'blob:nutrition-export')
     URL.revokeObjectURL = vi.fn()
 
+    screen.getByLabelText('More diary actions').closest('details').open = true
     const exportButton = screen.getByRole('button', { name: 'Export all CSV' })
     expect(exportButton).toBeEnabled()
     fireEvent.click(exportButton)
