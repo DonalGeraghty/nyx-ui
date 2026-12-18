@@ -50,6 +50,7 @@ function AppNavigation() {
   }, [session, area, home, pathname, search])
 
   const renderLinks = pages => pages.map(([suffix, label]) => <NavLink key={suffix} to={area.path + suffix} end>{label}</NavLink>)
+  if (home && ['choose', 'food', 'finance'].includes(new URLSearchParams(search).get('ask'))) return null
   const utilityPage = /^\/finance\/sheets\/?$/.test(pathname)
   const showTabs = Boolean(area && !utilityPage)
 
