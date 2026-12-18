@@ -296,9 +296,28 @@
 .midnight .data-add-button { margin: 0; }
 .midnight .midnight-today-totals { text-align: center; }
 .midnight .data-period-summary { margin-bottom: 1.5rem; }
-.midnight .data-day-heading { align-items: baseline; flex-wrap: wrap; gap: .25rem .75rem; }
-.midnight .data-day-heading h2 { font-size: .95rem; margin-bottom: .35rem; }
-.midnight .data-day-heading p { font-size: .75rem; margin-bottom: .35rem; }
+/* The date band remains visible for the current group while scrolling.
+   A stronger boundary than individual meal dividers makes days easy to scan. */
+.midnight .data-day-groups { gap: 1.65rem; }
+.midnight .data-day-heading {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: grid;
+  gap: .35rem;
+  padding: .8rem .85rem;
+  margin-bottom: .3rem;
+  background: #29242e;
+  border: 1px solid #3c3345;
+  border-inline-start: 3px solid #a68bcf;
+  border-radius: 12px;
+}
+.midnight .data-day-heading h2 { font-size: 1rem; line-height: 1.35; margin: 0; color: var(--text); }
+.midnight .data-day-heading p { font-size: .78rem; line-height: 1.4; margin: 0; text-align: start; color: #c6becf; }
+.midnight .data-day-group.is-today .data-day-heading { background: #30263e; border-color: #514266; border-inline-start-color: var(--accent); }
+.midnight .data-day-group.is-today .data-day-heading h2 { color: #e2d0fc; }
+.midnight .data-day-group .diary-row { scroll-margin-block-start: 6rem; }
+.midnight .data-day-group .diary-row:last-child { border-bottom-color: transparent; }
 .diary-list { list-style: none; margin: 0; padding: 0; }
 .diary-row { display: grid; grid-template-columns: minmax(0,1fr) max-content auto; align-items: center; column-gap: .6rem; padding: .7rem 0; min-height: 62px; border-bottom: 1px solid var(--border); }
 .diary-row-copy, .diary-row-totals { display: grid; gap: .25rem; min-width: 0; }
