@@ -48,20 +48,19 @@ function AppNavigation() {
   }, [session, area, home, pathname, search])
 
   const renderLinks = pages => pages.map(([suffix, label]) => <NavLink key={suffix} to={area.path + suffix} end>{label}</NavLink>)
-  const WorkspaceIcon = area?.icon
   const utilityPage = /^\/finance\/sheets\/?$/.test(pathname)
-  const financeToolbar = area?.path === '/finance' && !user?.isDemo
+  const showTabs = Boolean(area && !utilityPage)
+  const financeToolbar = showTabs && area.path === '/finance' && !user?.isDemo
 
-  return <header className={`workspace-header${home ? ' is-home' : ''}`}>
+  return <header className={`workspace-header${home ? ' is-home' : ''}${showTabs ? ` is-compact is-${area.tone}` : ''}`}>
     <div className="workspace-header-main">
       {!home && <NavLink className="workspace-brand" to={utilityPage ? "/account" : "/"} aria-label={utilityPage ? "Back to settings" : "Nyx home"}><ArrowLeft size={22} aria-hidden="true" /></NavLink>}
-      {!home && <span className="workspace-home-label">{WorkspaceIcon && <WorkspaceIcon className={`workspace-title-icon is-${area.tone}`} size={23} strokeWidth={1.7} aria-hidden="true" />}{area?.label || (pathname === '/account' ? 'Settings' : '')}</span>}
-      {pathname !== '/account' && <NavLink className="workspace-settings" to="/account" aria-label="Account" title="Settings"><Settings size={21} aria-hidden="true" /></NavLink>}
-    </div>
-    {area && !utilityPage && <nav className={`workspace-pages${financeToolbar ? ' workspace-finance-pages' : ''}`} aria-label={area.label + ' navigation'}>
-      <div className="workspace-main-tabs">{renderLinks(area.pages)}</div>
+      {showTabs ? <nav className="workspace-pages" aria-label={area.label + ' navigation'}>
+        <div className="workspace-main-tabs">{renderLinks(area.pages)}</div>
+      </nav> : !home && <span className="workspace-home-label">{utilityPage ? 'Google Sheets' : pathname === '/account' ? 'Settings' : ''}</span>}
+      {home && <NavLink className="workspace-settings" to="/account" aria-label="Account" title="Settings"><Settings size={21} aria-hidden="true" /></NavLink>}
       {financeToolbar && <FinanceRefreshButton />}
-    </nav>}
+    </div>
   </header>
 }
 
