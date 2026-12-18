@@ -45,7 +45,7 @@ Open the Local Janus demo on the sign-in page. Demo data is temporary and extern
 
 - `src/App.jsx` — application routes and shared layout.
 - `src/context/AuthContext.jsx` — session state.
-- `src/assistant/motion/` — mobile-first navigation, mascot reactions and gaze. Add a reaction by registering its duration, priority and trigger in `registry.js`, styling it in `NyxMascot.css`, and emitting its event only after the relevant action succeeds. AI request activity takes precedence. `MotionOutlet` handles committed route entrances; `useContentMotion` handles loaded results and selections without remounting content. Shared press, reveal and dialog feedback lives in `navigation.css`. All honour reduced motion.
+- `src/assistant/motion/` — mobile-first navigation, mascot reactions and gaze. Add a reaction by registering its duration, priority and trigger in `registry.js`, styling it in `NyxMascot.css`, and emitting its event only after the relevant action succeeds. AI request activity takes precedence. `NavigationMotion` flies the same expressive portrait between home, chat and the sticky workspace dock; `MotionOutlet` handles committed route entrances; `useContentMotion` handles loaded results and selections without remounting content. Shared press, reveal and dialog feedback lives in `navigation.css`. All honour reduced motion.
 - `src/config/api.js` — shared API client.
 - `src/features/habits` and `src/features/finance` — feature modules.
 - `deploy/legacy-redirect` — redirect images for old frontend hosts.

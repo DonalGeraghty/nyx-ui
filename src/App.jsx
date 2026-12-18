@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef } from 'react'
-import { ArrowLeft, Settings } from 'lucide-react'
+import { UserRound } from 'lucide-react'
+import NyxMascot from './components/NyxMascot'
 import { BrowserRouter, Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import LoginSplash from './pages/LoginSplash'
 import AssistantHome from './pages/AssistantHome'
@@ -37,7 +38,6 @@ function LegacyRedirect({ to }) {
 }
 
 function AppNavigation() {
-  const { user } = useAuth()
   const { pathname, search } = useLocation()
   const session = useTabSession()
   const area = workspaceFor(pathname)
@@ -52,16 +52,14 @@ function AppNavigation() {
   const renderLinks = pages => pages.map(([suffix, label]) => <NavLink key={suffix} to={area.path + suffix} end>{label}</NavLink>)
   const utilityPage = /^\/finance\/sheets\/?$/.test(pathname)
   const showTabs = Boolean(area && !utilityPage)
-  const financeToolbar = showTabs && area.path === '/finance' && !user?.isDemo
 
   return <header className={`workspace-header${home ? ' is-home' : ''}${showTabs ? ` is-compact is-${area.tone}` : ''}`}>
     <div className="workspace-header-main">
-      {!home && <NavLink className="workspace-brand" to={utilityPage ? "/account" : "/"} aria-label={utilityPage ? "Back to settings" : "Nyx home"}><ArrowLeft size={22} aria-hidden="true" /></NavLink>}
+      {!home && <NavLink className="workspace-brand" to="/" aria-label="Nyx home" title="Return to Nyx"><NyxMascot presence dock announce /></NavLink>}
       {showTabs ? <nav className="workspace-pages" aria-label={area.label + ' navigation'}>
         <div className="workspace-main-tabs">{renderLinks(area.pages)}</div>
       </nav> : !home && <span className="workspace-home-label">{utilityPage ? 'Google Sheets' : pathname === '/account' ? 'Settings' : ''}</span>}
-      {home && <NavLink className="workspace-settings" to="/account" aria-label="Account" title="Settings"><Settings size={21} aria-hidden="true" /></NavLink>}
-      {financeToolbar && <FinanceRefreshButton />}
+      <NavLink className="workspace-settings" to="/account" aria-label="Account" title="Account"><UserRound size={21} aria-hidden="true" /></NavLink>
     </div>
   </header>
 }
@@ -70,11 +68,12 @@ function AccountWorkspace({ accountId }) {
   const appRef = useRef(null)
   return <TabSessionProvider key={accountId}>
     <div ref={appRef} className="app midnight">
-      <AppNavigation />
-      <NavigationMotion />
-      <Suspense fallback={<div className="page-loading midnight-skeleton" role="status"><span>Loading page&hellip;</span><i aria-hidden="true" /><i aria-hidden="true" /></div>}>
-        <MotionOutlet appRef={appRef} />
-      </Suspense>
+      <NavigationMotion appRef={appRef}>
+        <AppNavigation />
+        <Suspense fallback={<div className="page-loading midnight-skeleton" role="status"><span>Loading page&hellip;</span><i aria-hidden="true" /><i aria-hidden="true" /></div>}>
+          <MotionOutlet appRef={appRef} />
+        </Suspense>
+      </NavigationMotion>
     </div>
   </TabSessionProvider>
 }
@@ -96,6 +95,7 @@ function FinanceLayout() {
   </div></main>
   const showStatus = /^\/finance\/rules\/?$/.test(pathname) && ['working', 'error'].includes(refresh.phase)
   return <div className="feature-finance">
+    {!/^\/finance\/sheets\/?$/.test(pathname) && <div className="finance-workspace-actions"><FinanceRefreshButton /></div>}
     {showStatus && <div className="finance-refresh-global"><FinanceRefreshNotice state={refresh} hasData={Boolean(refresh.sync)} /></div>}
     <Outlet />
   </div>

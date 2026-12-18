@@ -14,10 +14,13 @@ export default function MotionOutlet({ appRef }) {
     const spec = routeMotion(previous.current, pathname, navigationType)
     previous.current = pathname
     if (!spec || reducedMotion()) return
-    const page = appRef.current?.querySelector('main')
+    // Do not transform or fade the mascot's ancestor during its independent flight.
+    const pages = pathname === '/'
+      ? appRef.current?.querySelectorAll('.assistant-areas, .assistant-ask') || []
+      : [appRef.current?.querySelector('main')]
     const desktop = window.matchMedia?.('(min-width: 800px)').matches === true
-    const animation = playMotion(page, spec, { desktop })
-    return () => animation?.cancel()
+    const animations = Array.from(pages, page => playMotion(page, spec, { desktop }))
+    return () => animations.forEach(animation => animation?.cancel())
   }, [appRef, pathname, navigationType])
   return <Outlet />
 }

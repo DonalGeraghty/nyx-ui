@@ -32,28 +32,30 @@
 @keyframes nyx-content-reveal { from { opacity: .65; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 @keyframes nyx-modal-in { from { opacity: 0; scale: .985; translate: 0 8px; } to { opacity: 1; scale: 1; translate: none; } }
 @keyframes nyx-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
-.nyx-departure {
-  position: fixed;
-  z-index: 20;
-  pointer-events: none;
-  aspect-ratio: 1;
-  mix-blend-mode: screen;
-  animation: nyx-depart 250ms ease-out both;
-}
-.nyx-departure .nyx-portrait { mask-image: radial-gradient(ellipse closest-side, #000 65%, #000e 78%, #0008 91%, transparent 100%); }
-.nyx-workspace-reaction {
-  width: 52px;
-  top: max(4.5rem, calc(env(safe-area-inset-top) + 3.5rem));
-  right: max(.75rem, env(safe-area-inset-right));
-  animation: nyx-confirm 1500ms ease-in-out both;
-}
 @keyframes nyx-assistant-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-@keyframes nyx-depart { from { opacity: .95; transform: scale(1); } to { opacity: 0; transform: translateY(-12px) scale(.86) rotate(-3deg); } }
-@keyframes nyx-confirm { 0%, 100% { opacity: 0; transform: translateY(5px) scale(.92); } 20%, 75% { opacity: 1; transform: translateY(0) scale(1); } }
 @media (prefers-reduced-motion: reduce) {
   .midnight :is(button, summary, .assistant-area, .assistant-ask-trigger, .workspace-pages a, a.workspace-brand, a.workspace-settings, a.primary-button, a.secondary-button, a.finance-refresh-action):not(:where(.hold-button, .nyx-mascot-touch)) { transition: none; scale: 1 !important; }
   .midnight :is(.entry-editor, .rules-import-summary, .rules-history, .settings-message, .account-delete-error, .content-error, .data-period-notice, .finance-refresh-row, .habit-error, .habit-sync-error, .message-response, .assistant-topic-menu, .rules-export-menu, .assistant-topic-cards),
   .midnight details[open] > :not(summary), .midnight dialog[open], .midnight dialog[open]::backdrop { animation: none !important; }
   .midnight .habit-tile, .midnight .habit-calendar-day { transition: none; }
-  .nyx-departure { display: none; }
+}
+
+/* The workspace dock remains in view while the content scrolls. Its portrait
+   is the home link, not an additional floating widget. */
+.midnight .workspace-header { position: sticky; top: 0; z-index: 12; }
+.midnight .workspace-brand { overflow: visible; }
+.midnight .workspace-brand .nyx-portrait > img { border: 0; border-radius: 0; }
+.midnight .workspace-brand .nyx-mascot--dock { width: 44px; height: 44px; z-index: 2; pointer-events: none; }
+.midnight .workspace-brand .nyx-mascot--dock::before { filter: blur(5px); }
+.midnight .nyx-mascot--dock[data-nyx-state] .nyx-portrait { animation-name: nyx-dock-float; }
+@keyframes nyx-dock-float {
+  0%, 100% { transform: translateY(1px) scale(.99); }
+  50% { transform: translateY(-2px) scale(1.025); }
+}
+.midnight .assistant-home-account { position: absolute; right: 0; top: .55rem; z-index: 5; }
+.midnight .assistant-home.is-choosing .assistant-home-account { top: calc(.5rem + env(safe-area-inset-top)); }
+.midnight .finance-workspace-actions { width: min(calc(100% - 2rem), 68rem); margin: 0 auto; display: flex; justify-content: flex-end; }
+.midnight .finance-workspace-actions .finance-refresh-toolbar { color: var(--positive); }
+@media (prefers-reduced-motion: reduce) {
+  .midnight .nyx-mascot--dock[data-nyx-state] .nyx-portrait { animation: none !important; }
 }

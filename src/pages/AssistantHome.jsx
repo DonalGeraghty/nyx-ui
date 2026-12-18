@@ -1,5 +1,5 @@
-import { ArrowLeft, ArrowUpRight, ChartNoAxesCombined, ChevronDown, MessageCircle, Utensils } from 'lucide-react'
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { ArrowLeft, ArrowUpRight, ChartNoAxesCombined, ChevronDown, MessageCircle, UserRound, Utensils } from 'lucide-react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import NyxMascot from '../components/NyxMascot'
 import { useAuth } from '../context/AuthContext'
@@ -8,7 +8,6 @@ import { workspaces, workspaceDestination } from '../config/workspaces'
 import FoodConversation from '../assistant/FoodConversation'
 import { useFoodConversation } from '../assistant/useFoodConversation'
 import { emitNyxMotion } from '../assistant/motion/registry'
-import { beginWorkspaceTransition } from '../assistant/motion/NavigationMotion'
 import './AssistantHome.css'
 
 const FinanceConversation = lazy(() => import('../features/finance/pages/AskPage'))
@@ -27,24 +26,10 @@ export default function AssistantHome() {
   const backRef = useRef(null)
   const askRef = useRef(null)
   const wasConversing = useRef(false)
-  const previousMascot = useRef(null)
   const [composerFocused, setComposerFocused] = useState(false)
-  const captureMascot = () => { previousMascot.current = rootRef.current?.querySelector('.nyx-mascot--presence')?.getBoundingClientRect() }
-  const selectTopic = id => { setComposerFocused(false); captureMascot(); setParams({ ask: id }, { replace: true }) }
-  const close = () => { emitNyxMotion(session, 'home.returning'); setComposerFocused(false); captureMascot(); setParams({}, { replace: true }) }
-  const open = () => { emitNyxMotion(session, 'assistant.opening'); captureMascot(); setParams({ ask: 'choose' }) }
-  useLayoutEffect(() => {
-    const from = previousMascot.current
-    previousMascot.current = null
-    const mascot = rootRef.current?.querySelector('.nyx-mascot--presence')
-    if (!from || !mascot?.animate || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
-    const to = mascot.getBoundingClientRect()
-    if (!to.width || !from.width) return
-    const x = from.left + from.width / 2 - to.left - to.width / 2
-    const y = from.top + from.height / 2 - to.top - to.height / 2
-    const motion = mascot.animate([{ transform: `translate(${x}px, ${y}px) scale(${from.width / to.width})` }, { transform: 'none' }], { duration: 280, easing: 'cubic-bezier(.2,.8,.2,1)' })
-    return () => motion.cancel()
-  }, [topic])
+  const selectTopic = id => { setComposerFocused(false); setParams({ ask: id }, { replace: true }) }
+  const close = () => { emitNyxMotion(session, 'home.returning'); setComposerFocused(false); setParams({}, { replace: true }) }
+  const open = () => { emitNyxMotion(session, 'assistant.opening'); setParams({ ask: 'choose' }) }
   useEffect(() => {
     if (conversing) {
       backRef.current?.focus({ preventScroll: true })
@@ -67,6 +52,7 @@ export default function AssistantHome() {
     <main ref={rootRef} onFocusCapture={event => { if (event.target.closest(".assistant-composer input")) setComposerFocused(true) }} onBlurCapture={event => { if (event.target.closest(".assistant-composer input")) setComposerFocused(false) }} className={`assistant-home${conversing ? ' is-conversing' : ''}${choosing ? ' is-choosing' : ''}`}>
       <header className="assistant-identity">
         {conversing && <button className="assistant-home-back" ref={backRef} type="button" onClick={close} aria-label="Return to Nyx home"><ArrowLeft size={22} /></button>}
+        {conversing && <Link className="assistant-home-account workspace-settings" to="/account" aria-label="Account" title="Account"><UserRound size={21} aria-hidden="true" /></Link>}
         <NyxMascot announce presence choosing={choosing} listening={composerFocused && Boolean(selectedTopic)} awaitingApproval={topic === 'food' && Boolean(food.draft && !food.draft.analysis.needs_clarification)} />
         {choosing ? <h1>What&apos;s on your mind?</h1> : <div className="assistant-identity-title">
           <h1>Nyx</h1>
@@ -81,7 +67,7 @@ export default function AssistantHome() {
       {!conversing ? <>
         <nav className="assistant-areas" aria-label="Your workspaces">
           {workspaces.map(({ label: title, description, path, icon: Icon, tone }) => (
-            <Link className="assistant-area" key={path} onClick={event => beginWorkspaceTransition(session, event, rootRef.current?.querySelector('.nyx-mascot--presence'))} to={workspaceDestination(session, workspaces.find(workspace => workspace.path === path))}>
+            <Link className="assistant-area" key={path} to={workspaceDestination(session, workspaces.find(workspace => workspace.path === path))}>
               <span className={`assistant-area-icon is-${tone}`}><Icon size={25} strokeWidth={1.7} aria-hidden="true" /></span>
               <span className="assistant-area-copy"><strong>{title}</strong><small>{description}</small></span>
             </Link>
