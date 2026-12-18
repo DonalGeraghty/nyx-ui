@@ -10,10 +10,13 @@ Nyx is a React/Vite frontend backed by Janus API. It consolidates the earlier st
 
 | Area | Features |
 | --- | --- |
-| Nutrition | AI-assisted meal analysis, reviewed logging, history, charts and export |
+| Ask Nyx (Home) | Conversational meal analysis and reviewed logging; read-only finance questions |
+| Nutrition | Food diary, manual entries, history, charts and export |
 | Habits | Habit management, check-ins, streaks and calendar |
-| Finance | Dashboard, ledger, rules, workbook sync and read-only AI questions |
+| Finance | Dashboard, ledger, rules and workbook sync |
 | Account | Authentication, provider/model settings, data export and external nutrition token management |
+
+Home is the only assistant entry point: select **Ask Nyx**, then **Food** or **Finance**. The Nutrition and Finance workspaces are for viewing and managing data.
 
 Nyx Account can generate, replace or revoke a dedicated external nutrition token for trusted integrations such as Praxis. The token grants read-only nutrition access via Janus, not access to the normal account session. ChatGPT connects to Praxis through OAuth independently of the Nyx login.
 
@@ -64,3 +67,4 @@ The current workflow retains a legacy service-account-key fallback and a master 
 Legacy redirects are temporary HTTP 302 responses so cutovers can be reversed.
 
 For system architecture, infrastructure, integrations and engineering decisions, see [Atlas Docs](https://github.com/DonalGeraghty/atlas-docs).
+

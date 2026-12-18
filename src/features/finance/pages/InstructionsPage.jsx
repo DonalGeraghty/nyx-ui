@@ -124,7 +124,7 @@ export default function InstructionsPage() {
                 <li>Create a key in your provider’s console. Check API access and billing with that provider.</li>
                 <li>Open <Link to="/account">Account</Link> and save the key in the matching provider card. Janus verifies and encrypts the key.</li>
                 <li>Under <strong>AI profile</strong>, select the provider and model, then choose <strong>Save AI profile</strong>.</li>
-                <li>Open <Link to="/finance/ask">Ask</Link> and try “What changed in my cash flow between the last two completed months?” Review the sources checked and compare the answer with the Ledger.</li>
+                <li>Return to Nyx home, open Ask Nyx, choose Finance and try “What changed in my cash flow between the last two completed months?” Review the sources checked and compare the answer with the Ledger.</li>
               </ol>
               <div className="guide-provider-grid">
                 {providers.map(([name, keys, docs, help]) => (
@@ -167,3 +167,4 @@ export default function InstructionsPage() {
     </main>
   )
 }
+

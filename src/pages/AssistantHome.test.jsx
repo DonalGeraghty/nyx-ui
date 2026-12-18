@@ -87,6 +87,34 @@ describe('Nyx assistant home', () => {
     expect(logMeal.mock.calls[0]).toEqual(logMeal.mock.calls[1])
   })
 
+  it('names an unavailable provider and keeps the failed meal ready for retry', async () => {
+    converseMeal.mockRejectedValueOnce({ code: 'provider_unavailable', provider: { id: 'mistral', name: 'Mistral AI' } })
+    renderHome(); openTopic('Food'); foodMessage('A bowl of porridge')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Mistral AI is temporarily unavailable. Try again later.')
+    expect(screen.getByLabelText('Message Nyx about food')).toHaveValue('A bowl of porridge')
+    expect(screen.queryByRole('link', { name: 'Open Account' })).not.toBeInTheDocument()
+  })
+
+  it('links to Account when the selected provider needs a key', async () => {
+    converseMeal.mockRejectedValueOnce({ code: 'provider_key_required', provider: 'mistral' })
+    renderHome(); openTopic('Food'); foodMessage('An apple')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Add an API key for Mistral AI in Account before analyzing food.')
+    expect(screen.getByRole('link', { name: 'Open Account' })).toHaveAttribute('href', '/account')
+  })
+
+  it('reflects actual meal analysis activity in the home conversation', async () => {
+    let resolve
+    converseMeal.mockReturnValueOnce(new Promise(done => { resolve = done }))
+    const { container } = renderHome(); openTopic('Food')
+    const mascot = () => container.querySelector('[data-nyx-state]')
+    expect(mascot()).toHaveAttribute('data-nyx-state', 'idle')
+    foodMessage('An apple')
+    expect(mascot()).toHaveAttribute('data-nyx-state', 'thinking')
+    resolve(meal)
+    await screen.findByRole('region', { name: 'Current meal draft' })
+    expect(mascot()).toHaveAttribute('data-nyx-state', 'responding')
+  })
+
   it('uses the existing read-only finance chat with previous turns', async () => {
     financeChat.mockResolvedValueOnce({ answer: 'First answer' }).mockResolvedValueOnce({ answer: 'Follow-up answer' })
     renderHome(); openTopic('Finance')

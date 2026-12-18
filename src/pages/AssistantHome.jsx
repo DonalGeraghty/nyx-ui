@@ -90,7 +90,7 @@ export default function AssistantHome() {
         </nav>
         {topic === 'choose' && <div className="assistant-topic-empty"><p>What would you like to talk about?</p></div>}
         {topic === 'food' && <FoodConversation chat={food} />}
-        {topic === 'finance' && (user?.isDemo ? <p className="assistant-chat-empty">Finance is unavailable in the demo.</p> : <div className="feature-finance assistant-finance-chat"><Suspense fallback={<p role="status">Loading conversation…</p>}><FinanceConversation embedded /></Suspense></div>)}
+        {topic === 'finance' && (user?.isDemo ? <p className="assistant-chat-empty">Finance is unavailable in the demo.</p> : <div className="feature-finance assistant-finance-chat"><Suspense fallback={<p role="status">Loading conversation…</p>}><FinanceConversation /></Suspense></div>)}
       </>}
     </main>
   )

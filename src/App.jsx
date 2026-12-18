@@ -2,7 +2,6 @@ import { lazy, Suspense, useEffect } from 'react'
 import { ArrowLeft, Ellipsis, Settings } from 'lucide-react'
 import { BrowserRouter, Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import LoginSplash from './pages/LoginSplash'
-import NyxHome from './pages/NyxHome'
 import AssistantHome from './pages/AssistantHome'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { TabSessionProvider, useTabSession } from './features/finance/context/TabSessionContext'
@@ -18,17 +17,14 @@ const Habits = lazy(() => import('./features/habits/Habits'))
 const DashboardPage = lazy(() => import('./features/finance/pages/DashboardPage'))
 const TransactionsPage = lazy(() => import('./features/finance/pages/TransactionsPage'))
 const RulesPage = lazy(() => import('./features/finance/pages/RulesPage'))
-const AskPage = lazy(() => import('./features/finance/pages/AskPage'))
 const SheetsPage = lazy(() => import('./features/finance/pages/SheetsPage'))
 const InstructionsPage = lazy(() => import('./features/finance/pages/InstructionsPage'))
 
 const legacyRoutes = {
   '/data': '/nutrition/data',
   '/charts': '/nutrition/charts',
-  '/recommendations': '/nutrition',
   '/transactions': '/finance/ledger',
   '/rules': '/finance/rules',
-  '/ask': '/finance/ask',
   '/instructions': '/finance/guide',
   '/budget': '/finance',
 }
@@ -125,7 +121,7 @@ export default function App() {
         <Route element={<ProtectedLayout />}>
           <Route index element={<AssistantHome />} />
           <Route path="nutrition">
-            <Route index element={<NyxHome />} />
+            <Route index element={<Navigate to="/nutrition/data" replace />} />
             <Route path="data" element={<DataPage />} />
             <Route path="charts" element={<ChartsPage />} />
           </Route>
@@ -138,10 +134,13 @@ export default function App() {
             <Route index element={<DashboardPage />} />
             <Route path="ledger" element={<TransactionsPage />} />
             <Route path="rules" element={<RulesPage />} />
-            <Route path="ask" element={<AskPage />} />
             <Route path="sheets" element={<SheetsPage />} />
             <Route path="guide" element={<InstructionsPage />} />
           </Route>
+          {/* Retired assistant routes resolve to the single home conversation. */}
+          <Route path="finance/ask" element={<Navigate to="/?ask=finance" replace />} />
+          <Route path="ask" element={<Navigate to="/?ask=finance" replace />} />
+          <Route path="recommendations" element={<Navigate to="/?ask=food" replace />} />
           <Route path="account" element={<AccountPage />} />
           {Object.entries(legacyRoutes).map(([path, to]) => <Route key={path} path={path} element={<LegacyRedirect to={to} />} />)}
           <Route path="*" element={<Navigate to="/" replace />} />
