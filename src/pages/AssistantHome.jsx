@@ -1,4 +1,4 @@
-import { ArrowUpRight, ChevronDown, MessageCircle, UserRound } from 'lucide-react'
+import { ArrowUpRight, ChevronDown, ChevronRight, MessageCircle, UserRound } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import NyxMascot from '../components/NyxMascot'
@@ -88,7 +88,8 @@ export default function AssistantHome() {
         {choosing && <nav className="assistant-topic-cards" aria-label="Conversation topic">
           {topics.map(({ id, label, description, Icon, tone }) => <button key={id} type="button" aria-label={label} onClick={() => selectTopic(id)}>
             <Icon className={`topic-icon is-${tone}`} size={28} strokeWidth={1.7} aria-hidden="true" />
-            <strong>{label}</strong><small>{description}</small>
+            <span className="assistant-topic-copy"><strong>{label}</strong><small>{description}</small></span>
+            <ChevronRight className="assistant-topic-arrow" size={16} aria-hidden="true" />
           </button>)}
         </nav>}
         {topic === 'food' && <FoodConversation chat={food} />}
