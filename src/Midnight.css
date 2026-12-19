@@ -115,7 +115,10 @@
   padding: clamp(1.25rem, 5dvh, 3.75rem) 0 clamp(1.25rem, 4dvh, 3rem);
 }
 .assistant-identity h1 { margin: 0; font-size: 1.75rem; font-weight: 550; letter-spacing: -.025em; }
-.assistant-areas { display: grid; gap: .35rem; }
+.assistant-areas { display: grid; gap: .35rem; width: min(100%, 28rem); align-self: center; }
+/* With fewer workspaces, balance the identity and links in the available space. */
+.assistant-home:not(.is-conversing):has(.assistant-area:last-child:nth-child(-n+2)) .assistant-identity { margin-top: auto; }
+.assistant-home:not(.is-conversing):not(:has(.assistant-ask)) .assistant-areas { margin-bottom: auto; }
 .assistant-area {
   text-decoration: none;
   color: var(--text);
