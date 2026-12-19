@@ -42,6 +42,29 @@ describe('Nyx assistant home', () => {
     expect(screen.getByRole('link', { name: 'Account' })).toBeVisible()
   })
 
+  it.each([
+    { enabled: ['finance'], labels: ['Finance'], topics: ['Finance'] },
+    { enabled: ['habits'], labels: ['Habits'], topics: [] },
+    { enabled: ['nutrition', 'habits'], labels: ['Nutrition', 'Habits'], topics: ['Food'] },
+    { enabled: ['finance', 'habits'], labels: ['Finance', 'Habits'], topics: ['Finance'] },
+    { enabled: ['nutrition', 'finance'], labels: ['Nutrition', 'Finance'], topics: ['Food', 'Finance'] },
+    { enabled: ['nutrition', 'finance', 'habits'], labels: ['Nutrition', 'Finance', 'Habits'], topics: ['Food', 'Finance'] },
+  ])('renders only the available choices for $enabled', ({ enabled, labels, topics }) => {
+    auth.user = { workspacePreferences: Object.fromEntries(['nutrition', 'finance', 'habits'].map(id => [id, enabled.includes(id)])) }
+    renderHome()
+    const workspaces = screen.getByRole('navigation', { name: 'Your workspaces' })
+    expect(within(workspaces).getAllByRole('link')).toHaveLength(labels.length)
+    for (const label of labels) expect(within(workspaces).getByRole('link', { name: new RegExp(label) })).toBeVisible()
+    if (topics.length === 0) {
+      expect(screen.queryByRole('button', { name: 'Ask Nyx' })).not.toBeInTheDocument()
+    } else {
+      fireEvent.click(screen.getByRole('button', { name: 'Ask Nyx' }))
+      const choices = screen.getByRole('navigation', { name: 'Conversation topic' })
+      expect(within(choices).getAllByRole('button')).toHaveLength(topics.length)
+      for (const label of topics) expect(within(choices).getByRole('button', { name: label })).toBeVisible()
+    }
+  })
+
   it('hides disabled workspaces and their conversation topics', () => {
     auth.user = { workspacePreferences: { nutrition: false, habits: false } }
     renderHome()
