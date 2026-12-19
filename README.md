@@ -77,4 +77,4 @@ For system architecture, infrastructure, integrations and engineering decisions,
 
 ### Personalise Nyx
 
-Account → Workspaces controls Nutrition, Finance and Habits. All are enabled by default; disabled workspaces and related Ask Nyx topics are hidden, including old direct links. Settings are synced through Janus on sign-in or reload. Turning a workspace off does not delete data or revoke integrations. The standalone local demo keeps preferences only in memory.
+Account → Workspaces controls Nutrition, Finance and Habits. New accounts start with Nutrition enabled and Finance and Habits disabled; existing account preferences are preserved. Disabled workspaces and related Ask Nyx topics are hidden, including old direct links. Settings are synced through Janus on sign-in or reload. Turning a workspace off does not delete data or revoke integrations. The standalone local demo keeps preferences only in memory.
