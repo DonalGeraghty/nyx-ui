@@ -30,6 +30,18 @@ describe('Nyx assistant home', () => {
     expect(within(workspaces).getByRole('link', { name: /Habits/ })).toHaveAttribute('href', '/habits')
   })
 
+  it('shows only Nutrition and Food with the new account defaults', () => {
+    auth.user = { workspacePreferences: { nutrition: true, finance: false, habits: false } }
+    renderHome()
+    const workspaces = screen.getByRole('navigation', { name: 'Your workspaces' })
+    expect(within(workspaces).getAllByRole('link')).toHaveLength(1)
+    expect(within(workspaces).getByRole('link', { name: /Nutrition/ })).toBeVisible()
+    fireEvent.click(screen.getByRole('button', { name: 'Ask Nyx' }))
+    expect(screen.getByRole('button', { name: 'Food' })).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'Finance' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Account' })).toBeVisible()
+  })
+
   it('hides disabled workspaces and their conversation topics', () => {
     auth.user = { workspacePreferences: { nutrition: false, habits: false } }
     renderHome()
