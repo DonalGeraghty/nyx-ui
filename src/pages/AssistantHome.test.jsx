@@ -119,9 +119,10 @@ describe('Nyx assistant home', () => {
     expect(screen.getByRole('button', { name: 'Ask Nyx' })).toHaveFocus()
   })
 
-  it('sends an image-only meal request and releases the attachment before the response', async () => {
+  it('shows image-only sending status then retains only the thumbnail after success', async () => {
     const attachment = { type: 'image', mime_type: 'image/jpeg', data: 'cGljdHVyZQ==' }
-    prepareMealImage.mockResolvedValueOnce(attachment)
+    const thumbnail = 'data:image/jpeg;base64,dGh1bWJuYWls'
+    prepareMealImage.mockResolvedValueOnce({ attachment, thumbnail })
     let resolve
     converseMeal.mockReturnValueOnce(new Promise(done => { resolve = done }))
     renderHome()
@@ -129,16 +130,47 @@ describe('Nyx assistant home', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: 'Attach food photos' })).toBeEnabled())
     fireEvent.change(screen.getByLabelText('Choose food photos'), { target: { files: [new File(['test'], 'meal.jpg', { type: 'image/jpeg' })] } })
     await screen.findByAltText('Attached photo 1')
+    expect(screen.getByText('Ready to send. A message is optional.')).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Send food message' })).toBeEnabled()
     fireEvent.click(screen.getByRole('button', { name: 'Send food message' }))
     expect(converseMeal).toHaveBeenLastCalledWith('Estimate the calories and protein from the attached images.', [], expect.any(AbortSignal), [attachment])
     expect(screen.queryByAltText('Attached photo 1')).not.toBeInTheDocument()
+    expect(screen.getByAltText('Meal photo 1')).toHaveAttribute('src', thumbnail)
+    expect(screen.getByText('Sending photo…')).toBeVisible()
+    expect(screen.queryByText('Photo sent')).not.toBeInTheDocument()
+    expect(screen.queryByText('Estimate the calories and protein from the attached images.')).not.toBeInTheDocument()
     resolve(meal)
     await screen.findByRole('button', { name: 'Save meal' })
+    expect(screen.getByText('Photo sent')).toBeVisible()
+    expect(screen.getByAltText('Meal photo 1')).toHaveAttribute('src', thumbnail)
+    fireEvent.click(screen.getByRole('button', { name: 'Return to Nyx home' }))
+    openTopic('Food')
+    expect(screen.getByAltText('Meal photo 1')).toHaveAttribute('src', thumbnail)
     foodMessage('Actually 150g')
     expect(converseMeal).toHaveBeenLastCalledWith('Actually 150g', [
       { role: 'user', content: 'Estimate the calories and protein from the attached images.' },
       { role: 'assistant', content: expect.stringContaining('300g') },
     ], expect.any(AbortSignal))
+    await screen.findByRole('button', { name: 'Save meal' })
+    fireEvent.click(screen.getByRole('button', { name: 'Discard' }))
+    fireEvent.click(screen.getByRole('button', { name: 'New food conversation' }))
+    expect(screen.queryByAltText('Meal photo 1')).not.toBeInTheDocument()
+  })
+
+  it('shows multiple photos together with optional user text', async () => {
+    const attachment = { type: 'image', mime_type: 'image/jpeg', data: 'cGljdHVyZQ==' }
+    prepareMealImage.mockResolvedValue({ attachment, thumbnail: 'data:image/jpeg;base64,dGh1bWJuYWls' })
+    renderHome()
+    openTopic('Food')
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Attach food photos' })).toBeEnabled())
+    fireEvent.change(screen.getByLabelText('Choose food photos'), { target: { files: [new File(['test'], 'one.jpg', { type: 'image/jpeg' }), new File(['test'], 'two.jpg', { type: 'image/jpeg' })] } })
+    await screen.findByAltText('Attached photo 2')
+    foodMessage('I ate both')
+    await screen.findByText('2 photos sent')
+    expect(screen.getByAltText('Meal photo 1')).toBeVisible()
+    expect(screen.getByAltText('Meal photo 2')).toBeVisible()
+    expect(screen.getByText('I ate both')).toBeVisible()
+    expect(converseMeal).toHaveBeenLastCalledWith('I ate both', [], expect.any(AbortSignal), [attachment, attachment])
   })
 
   it('disables attachments for an unverified vision model but permits text', async () => {
@@ -153,7 +185,7 @@ describe('Nyx assistant home', () => {
 
   it('discards unsent and failed photos without persisting them', async () => {
     const attachment = { type: 'image', mime_type: 'image/jpeg', data: 'cGljdHVyZQ==' }
-    prepareMealImage.mockResolvedValue(attachment)
+    prepareMealImage.mockResolvedValue({ attachment, thumbnail: 'data:image/jpeg;base64,dGh1bWJuYWls' })
     renderHome()
     openTopic('Food')
     await waitFor(() => expect(screen.getByRole('button', { name: 'Attach food photos' })).toBeEnabled())
@@ -169,6 +201,9 @@ describe('Nyx assistant home', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Send food message' }))
     await screen.findByText(/Reattach the images to try again/)
     expect(screen.queryByAltText('Attached photo 1')).not.toBeInTheDocument()
+    expect(screen.queryByAltText('Meal photo 1')).not.toBeInTheDocument()
+    expect(screen.queryByText('Photo sent')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Send food message' })).toBeDisabled()
   })
 
   it('refines the full meal across turns and saves only the latest approved draft', async () => {
