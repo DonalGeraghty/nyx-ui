@@ -85,8 +85,10 @@ Ask Nyx → Food accepts up to three temporary photos alongside a text prompt (o
 on their own). Use the camera or gallery/file picker; JPEG, PNG and WebP files
 are resized and normalized to JPEG before submission to Janus. The photo controls
 are enabled only for models marked vision-capable by Janus. Photos are held in
-the composer while preparing a message, then removed when sent, including on an
-unsuccessful request. A retry or a follow-up that needs the photo must reattach
-it. Image data is not stored in tab conversation history, local storage or meal
-entries. The normal review and save process is unchanged. The configured AI
+the composer while preparing a message; upload bytes are removed when sent. A
+small display-only thumbnail appears in the current in-memory thread with sending
+and sent status, and is removed if the request fails or the conversation is reset.
+It also disappears on refresh, tab close or logout. A retry or a follow-up that
+needs the photo must reattach it. No images are stored in model history, local
+storage or meal entries. The normal review and save process is unchanged. The configured AI
 provider receives the image and its retention policies apply.

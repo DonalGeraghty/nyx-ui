@@ -13,7 +13,7 @@ function MealDraft({ analysis, chat, inputRef, hasAttachments }) {
     <ul>{analysis.items.map((item, index) => <li key={index}><span>{item.food}<small>{item.portion}</small></span><span>{item.calories} kcal<small>{item.protein_g} g protein</small></span></li>)}</ul>
     {analysis.assumptions?.length > 0 && <details><summary>Assumptions · {analysis.confidence} confidence</summary><ul>{analysis.assumptions.map((value, i) => <li key={i}>{value}</li>)}</ul></details>}
     <div className="assistant-draft-actions">
-      <button type="button" className="assistant-primary" disabled={hasAttachments || Boolean(chat.busy) || analysis.needs_clarification || (Boolean(chat.error && chat.input) && !chat.savePending)} onClick={chat.accept}><Check size={17} /> {chat.busy === 'save' ? 'Logging…' : chat.savePending ? 'Retry logging' : 'Save meal'}</button>
+      <button type="button" className="assistant-primary" disabled={hasAttachments || chat.failedPhotos || Boolean(chat.busy) || analysis.needs_clarification || (Boolean(chat.error && chat.input) && !chat.savePending)} onClick={chat.accept}><Check size={17} /> {chat.busy === 'save' ? 'Logging…' : chat.savePending ? 'Retry logging' : 'Save meal'}</button>
       {!chat.savePending && <button type="button" className="assistant-refine" disabled={Boolean(chat.busy)} onClick={() => inputRef.current?.focus()}>Refine</button>}
       {!chat.savePending && <button type="button" className="assistant-discard" disabled={Boolean(chat.busy)} onClick={chat.discard}>Discard</button>}
     </div>
@@ -75,10 +75,12 @@ export default function FoodConversation({ chat }) {
   const submit = event => {
     event.preventDefault()
     if (preparing || chat.busy || chat.savePending || (!chat.input.trim() && !images.length)) return
-    const attachments = images
+    const attachments = images.map(image => image.attachment)
+    const thumbnails = images.map(image => image.thumbnail)
     clearImages()
-    // Photos are intentionally omitted from the tab session and all history.
-    chat.send(event, attachments)
+    // Only the reduced display copies enter the in-memory message thread;
+    // neither they nor the upload bytes are included in model history.
+    chat.send(event, attachments, thumbnails)
   }
   const imageDisabled = vision !== 'supported' || preparing || Boolean(chat.busy) || chat.savePending || images.length >= MAX_MEAL_IMAGES
   const imageTitle = vision === 'unsupported' ? 'Choose a vision-capable model in Account to attach photos.' : vision === 'unavailable' ? 'Image support could not be checked. Reopen this chat to retry.' : 'Attach up to three photos.'
@@ -87,8 +89,14 @@ export default function FoodConversation({ chat }) {
     <div className="assistant-conversation-tools"><button type="button" aria-label="New food conversation" disabled={Boolean(chat.busy) || chat.savePending || Boolean(chat.draft) || chat.history.length > 0 || (!chat.messages.length && !chat.input && !images.length && !preparing)} onClick={() => { clearImages(); chat.reset() }}><SquarePen size={19} /></button></div>
     <div className="assistant-conversation-log" ref={logRef} role="log" aria-live="polite">
       {!chat.messages.length && <div className="assistant-chat-starters"><h2>What did you eat?</h2><p>Tell me about your meal and we’ll work out the details together.</p></div>}
-      {chat.messages.map((message, index) => <div key={index} className={`assistant-bubble is-${message.role}`}>
-        {message.receipt ? <p className="assistant-meal-receipt"><Check size={17} aria-hidden="true" /> <strong>Meal saved</strong> · {message.receipt.total_calories} kcal · {message.receipt.total_protein_g} g protein</p> : <p>{message.content}</p>}
+      {chat.messages.map((message, index) => <div key={index} className={`assistant-bubble is-${message.role}${message.photos?.length ? " has-photos" : ""}`}>
+        {message.receipt ? <p className="assistant-meal-receipt"><Check size={17} aria-hidden="true" /> <strong>Meal saved</strong> · {message.receipt.total_calories} kcal · {message.receipt.total_protein_g} g protein</p> : <>
+          {message.photos?.length > 0 && <div className="assistant-sent-photos">
+            <div className="assistant-sent-photo-grid">{message.photos.map((src, photoIndex) => <img key={photoIndex} src={src} alt={`Meal photo ${photoIndex + 1}`} />)}</div>
+            <span className="assistant-photo-status">{message.photoStatus === 'sent' ? <><Check size={14} aria-hidden="true" />{message.photos.length === 1 ? 'Photo sent' : `${message.photos.length} photos sent`}</> : <>{message.photos.length === 1 ? 'Sending photo…' : `Sending ${message.photos.length} photos…`}</>}</span>
+          </div>}
+          {message.content && <p>{message.content}</p>}
+        </>}
       </div>)}
       {chat.busy === 'analyze' && <p className="assistant-chat-empty" role="status">Nyx is thinking…</p>}
       {chat.draft && chat.busy !== 'analyze' && <MealDraft analysis={chat.draft.analysis} chat={{ ...chat, discard: () => { clearImages(); chat.discard() } }} inputRef={inputRef} hasAttachments={images.length > 0 || preparing} />}
@@ -97,9 +105,10 @@ export default function FoodConversation({ chat }) {
     </div>
     {demo ? <p className="assistant-chat-empty">Meal analysis is unavailable in the demo.</p> : <><div className="assistant-photo-area">
       {images.length > 0 && <div className="assistant-photo-preview">{images.map((image, index) => <div key={index} className="assistant-photo">
-        <img src={`data:${image.mime_type};base64,${image.data}`} alt={`Attached photo ${index + 1}`} />
+        <img src={image.thumbnail} alt={`Attached photo ${index + 1}`} />
         <button type="button" aria-label={`Remove photo ${index + 1}`} disabled={preparing} onClick={() => setImages(current => current.filter((_, i) => i !== index))}><X size={15}/></button>
       </div>)}</div>}
+      {images.length > 0 && !preparing && <p className="assistant-photo-hint">Ready to send. A message is optional.</p>}
       {imageError && <p className="assistant-chat-error" role="alert">{imageError}</p>}
       {preparing && <p className="assistant-chat-empty" role="status">Preparing photos…</p>}
       {vision === 'unsupported' && <p className="assistant-photo-hint">Photos require a <Link to="/account">vision-capable model</Link>.</p>}
@@ -110,7 +119,7 @@ export default function FoodConversation({ chat }) {
       <button type="button" className="assistant-photo-button" title={imageTitle} aria-label="Attach food photos" disabled={imageDisabled} onClick={() => pickerRef.current?.click()}><ImagePlus size={20}/></button>
       <button type="button" className="assistant-photo-button" title={imageTitle} aria-label="Take food photo" disabled={imageDisabled} onClick={() => cameraRef.current?.click()}><Camera size={20}/></button>
       <label className="visually-hidden" htmlFor="assistant-food-input">Message Nyx about food</label>
-      <input id="assistant-food-input" ref={inputRef} value={chat.input} onChange={event => chat.setInput(event.target.value)} maxLength={2000} placeholder="Message Nyx about food…" disabled={Boolean(chat.busy) || chat.savePending}/>
+      <input id="assistant-food-input" ref={inputRef} value={chat.input} onChange={event => chat.setInput(event.target.value)} maxLength={2000} placeholder={images.length ? "Message (optional)…" : "Message or photo…"} disabled={Boolean(chat.busy) || chat.savePending}/>
       <button type="submit" aria-label="Send food message" disabled={(!chat.input.trim() && !images.length) || preparing || Boolean(chat.busy) || chat.savePending}><ArrowUp size={21}/></button>
     </form></>}
   </section>
