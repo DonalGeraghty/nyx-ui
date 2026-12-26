@@ -78,3 +78,15 @@ For system architecture, infrastructure, integrations and engineering decisions,
 ### Personalise Nyx
 
 Account → Workspaces controls Nutrition, Finance and Habits. New accounts start with Nutrition enabled and Finance and Habits disabled; existing account preferences are preserved. Disabled workspaces and related Ask Nyx topics are hidden, including old direct links. Settings are synced through Janus on sign-in or reload. Turning a workspace off does not delete data or revoke integrations. The standalone local demo keeps preferences only in memory.
+
+### Meal photos
+
+Ask Nyx → Food accepts up to three temporary photos alongside a text prompt (or
+on their own). Use the camera or gallery/file picker; JPEG, PNG and WebP files
+are resized and normalized to JPEG before submission to Janus. The photo controls
+are enabled only for models marked vision-capable by Janus. Photos are held in
+the composer while preparing a message, then removed when sent, including on an
+unsuccessful request. A retry or a follow-up that needs the photo must reattach
+it. Image data is not stored in tab conversation history, local storage or meal
+entries. The normal review and save process is unchanged. The configured AI
+provider receives the image and its retention policies apply.

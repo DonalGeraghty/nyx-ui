@@ -4,10 +4,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import AssistantHome from './AssistantHome'
 import { TabSessionProvider } from '../context/TabSessionContext.jsx'
 import { converseMeal, logMeal } from '../services/nutrition'
+import { getAISettings } from '../services/aiSettings'
+import { prepareMealImage } from '../utils/mealImages'
 import { financeChat } from '../features/finance/services/finance'
 
 const auth = vi.hoisted(() => ({ user: {} }))
 vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ user: auth.user, logout: vi.fn() }) }))
+vi.mock('../services/aiSettings', () => ({ getAISettings: vi.fn() }))
+vi.mock('../utils/mealImages', async importOriginal => ({ ...await importOriginal(), prepareMealImage: vi.fn() }))
 vi.mock('../services/nutrition', () => ({ converseMeal: vi.fn(), logMeal: vi.fn() }))
 vi.mock('../features/finance/services/finance', () => ({ financeChat: vi.fn(), syncNow: vi.fn() }))
 const meal = { items: [{ food: 'Dal', portion: '300g', calories: 300, protein_g: 20 }], total_calories: 300, total_protein_g: 20, confidence: 'medium', assumptions: [], needs_clarification: false }
@@ -18,7 +22,7 @@ function foodMessage(text) {
   fireEvent.click(screen.getByRole('button', { name: 'Send food message' }))
 }
 
-beforeEach(() => { auth.user = {}; vi.clearAllMocks(); vi.spyOn(window, 'scrollTo').mockImplementation(() => {}); converseMeal.mockResolvedValue(meal); logMeal.mockResolvedValue({ id: 'one' }) })
+beforeEach(() => { auth.user = {}; vi.clearAllMocks(); getAISettings.mockResolvedValue({ selection: { provider: 'openai', model: 'vision-model' }, providers: [{ id: 'openai', models: [{ id: 'vision-model', capabilities: { vision: true } }] }] }); vi.spyOn(window, 'scrollTo').mockImplementation(() => {}); converseMeal.mockResolvedValue(meal); logMeal.mockResolvedValue({ id: 'one' }) })
 describe('Nyx assistant home', () => {
   it('keeps one model-independent identity and links to all existing workspaces', () => {
     const { container } = renderHome()
@@ -113,6 +117,58 @@ describe('Nyx assistant home', () => {
     expect(screen.getByRole('navigation', { name: 'Your workspaces' })).toBeVisible()
     expect(screen.getByRole('button', { name: 'Say hello to Nyx' })).toBeVisible()
     expect(screen.getByRole('button', { name: 'Ask Nyx' })).toHaveFocus()
+  })
+
+  it('sends an image-only meal request and releases the attachment before the response', async () => {
+    const attachment = { type: 'image', mime_type: 'image/jpeg', data: 'cGljdHVyZQ==' }
+    prepareMealImage.mockResolvedValueOnce(attachment)
+    let resolve
+    converseMeal.mockReturnValueOnce(new Promise(done => { resolve = done }))
+    renderHome()
+    openTopic('Food')
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Attach food photos' })).toBeEnabled())
+    fireEvent.change(screen.getByLabelText('Choose food photos'), { target: { files: [new File(['test'], 'meal.jpg', { type: 'image/jpeg' })] } })
+    await screen.findByAltText('Attached photo 1')
+    fireEvent.click(screen.getByRole('button', { name: 'Send food message' }))
+    expect(converseMeal).toHaveBeenLastCalledWith('Estimate the calories and protein from the attached images.', [], expect.any(AbortSignal), [attachment])
+    expect(screen.queryByAltText('Attached photo 1')).not.toBeInTheDocument()
+    resolve(meal)
+    await screen.findByRole('button', { name: 'Save meal' })
+    foodMessage('Actually 150g')
+    expect(converseMeal).toHaveBeenLastCalledWith('Actually 150g', [
+      { role: 'user', content: 'Estimate the calories and protein from the attached images.' },
+      { role: 'assistant', content: expect.stringContaining('300g') },
+    ], expect.any(AbortSignal))
+  })
+
+  it('disables attachments for an unverified vision model but permits text', async () => {
+    getAISettings.mockResolvedValueOnce({ selection: { provider: 'openai', model: 'custom' }, providers: [] })
+    renderHome()
+    openTopic('Food')
+    await screen.findByText(/Photos require a/)
+    expect(screen.getByRole('button', { name: 'Attach food photos' })).toBeDisabled()
+    foodMessage('An apple')
+    expect(converseMeal).toHaveBeenLastCalledWith('An apple', [], expect.any(AbortSignal))
+  })
+
+  it('discards unsent and failed photos without persisting them', async () => {
+    const attachment = { type: 'image', mime_type: 'image/jpeg', data: 'cGljdHVyZQ==' }
+    prepareMealImage.mockResolvedValue(attachment)
+    renderHome()
+    openTopic('Food')
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Attach food photos' })).toBeEnabled())
+    const file = new File(['test'], 'meal.jpg', { type: 'image/jpeg' })
+    fireEvent.change(screen.getByLabelText('Choose food photos'), { target: { files: [file] } })
+    await screen.findByAltText('Attached photo 1')
+    fireEvent.click(screen.getByRole('button', { name: 'Remove photo 1' }))
+    expect(screen.queryByAltText('Attached photo 1')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Send food message' })).toBeDisabled()
+    fireEvent.change(screen.getByLabelText('Capture food photo'), { target: { files: [file] } })
+    await screen.findByAltText('Attached photo 1')
+    converseMeal.mockRejectedValueOnce(new Error('Network failed'))
+    fireEvent.click(screen.getByRole('button', { name: 'Send food message' }))
+    await screen.findByText(/Reattach the images to try again/)
+    expect(screen.queryByAltText('Attached photo 1')).not.toBeInTheDocument()
   })
 
   it('refines the full meal across turns and saves only the latest approved draft', async () => {

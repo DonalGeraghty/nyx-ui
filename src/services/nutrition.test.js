@@ -43,6 +43,15 @@ describe('nutrition service errors', () => {
     })
   })
 
+  it('includes optional images only in the current request', async () => {
+    const attachments = [{ type: 'image', mime_type: 'image/jpeg', data: 'abc' }]
+    authFetchMock.mockResolvedValue(response({ analysis: { items: [] } }))
+    await converseMeal('What is this?', [], undefined, attachments)
+    expect(JSON.parse(authFetchMock.mock.calls[0][1].body)).toEqual({ message: 'What is this?', history: [], attachments })
+    await converseMeal('Refine the portion')
+    expect(JSON.parse(authFetchMock.mock.calls[1][1].body)).toEqual({ message: 'Refine the portion', history: [] })
+  })
+
   it('propagates provider and model metadata from AI request failures', async () => {
     const provider = { id: 'mistral', name: 'Mistral AI' }
     authFetchMock.mockResolvedValue(response(

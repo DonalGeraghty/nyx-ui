@@ -28,20 +28,20 @@ async function nutritionRequest(path, options) {
   return data
 }
 
-export async function analyzeMeal(message) {
+export async function analyzeMeal(message, attachments = []) {
   const data = await nutritionRequest(API_ENDPOINTS.NUTRITION_ANALYZE, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ message }),
+    body: JSON.stringify({ message, ...(attachments.length ? { attachments } : {}) }),
   })
   return data.analysis
 }
 
-export async function converseMeal(message, history = [], signal) {
+export async function converseMeal(message, history = [], signal, attachments = []) {
   const data = await nutritionRequest(API_ENDPOINTS.NUTRITION_CONVERSATION, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ message, history }),
+    body: JSON.stringify({ message, history, ...(attachments.length ? { attachments } : {}) }),
     signal,
   })
   return data.analysis

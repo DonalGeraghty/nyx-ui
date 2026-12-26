@@ -25,10 +25,10 @@ export function useFoodConversation(logout) {
   const session = useTabSession()
   const [chat, setChat] = useStoredState(session, KEY, EMPTY)
   const setInput = input => setChat(current => ({ ...current, input }))
-  const send = async event => {
+  const send = async (event, attachments = []) => {
     event.preventDefault()
     const current = session.get(KEY, EMPTY)
-    const question = current.input.trim()
+    const question = current.input.trim() || (attachments.length ? "Estimate the calories and protein from the attached images." : "")
     if (!question || current.busy || current.savePending) return
     if (current.history.length >= MAX_HISTORY) {
       setChat(state => ({ ...state, error: 'This meal has reached its refinement limit. Review or discard the draft before starting another.' }))
@@ -39,7 +39,9 @@ export function useFoodConversation(logout) {
     const finish = startNyxActivity(session, controller.signal)
     setChat(state => ({ ...state, input: '', busy: 'analyze', error: '', showAccountLink: false, messages: [...state.messages, { role: 'user', content: question }] }))
     try {
-      const analysis = await converseMeal(question, current.history, controller.signal)
+      const analysis = await (attachments.length
+        ? converseMeal(question, current.history, controller.signal, attachments)
+        : converseMeal(question, current.history, controller.signal))
       if (controller.signal.aborted || session.requests[KEY] !== controller) return
       const content = responseText(analysis)
       const history = [...current.history, { role: 'user', content: question }, { role: 'assistant', content: historyText(analysis, content) }]
@@ -51,7 +53,7 @@ export function useFoodConversation(logout) {
       if (error.status === 401) { logout(); return }
       const details = aiRequestError(error, 'analyzing food', 'Could not analyze this meal.')
       // Restore the failed turn for retry and keep the last valid draft visible.
-      setChat(state => ({ ...state, input: question, messages: current.messages, error: details.message, showAccountLink: details.showAccountLink }))
+      setChat(state => ({ ...state, input: question, messages: current.messages, error: details.message + (attachments.length ? " Reattach the images to try again." : ""), showAccountLink: details.showAccountLink }))
     } finally {
       finish()
       if (session.requests[KEY] === controller) {
