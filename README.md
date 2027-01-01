@@ -57,7 +57,7 @@ Open the Local Janus demo on the sign-in page. Demo data is temporary and extern
 
 ## Deployment
 
-Nyx is built into a static Vite bundle served by nginx on Cloud Run, port 8080. [GitHub Actions](.github/workflows/deploy-gcp.yml) checks the frontend, cache headers and legacy redirects, builds and pushes a Docker image to Artifact Registry, deploys to Cloud Run and checks `/health`.
+Nyx is built into a static Vite bundle served by nginx on Cloud Run, port 8080. [GitHub Actions](.github/workflows/deploy-gcp.yml) checks the frontend, cache headers and legacy redirects, builds and pushes a Docker image to Artifact Registry, updates the existing Cloud Run service image and checks `/health`. Provision the service and its runtime settings before deploying.
 
 The intended production deployment uses keyless Workload Identity Federation and a dedicated Nyx runtime identity. Set Actions variables:
 
@@ -65,7 +65,6 @@ The intended production deployment uses keyless Workload Identity Federation and
 | --- | --- |
 | `GCP_WORKLOAD_IDENTITY_PROVIDER` | GitHub OIDC federation provider |
 | `GCP_SERVICE_ACCOUNT` | Authorized deployment identity |
-| `CLOUD_RUN_SERVICE_ACCOUNT` | Dedicated frontend runtime identity |
 | `VITE_JANUS_API_URL` | Optional API origin override |
 
 Production deploys from `main` using Workload Identity Federation. Keep federation variables configured; no persistent deployment keys are needed. Nyx checks release metadata when resumed and offers a refresh without discarding in-progress work.

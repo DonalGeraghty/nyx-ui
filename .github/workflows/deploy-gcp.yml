@@ -19,7 +19,6 @@ env:
   SERVICE_NAME: nyx
   REPOSITORY: nyx
   JANUS_API_URL: ${{ vars.VITE_JANUS_API_URL || 'https://janus-api-schep5xsoq-ew.a.run.app' }}
-  CLOUD_RUN_SERVICE_ACCOUNT: ${{ vars.CLOUD_RUN_SERVICE_ACCOUNT }}
 
 jobs:
   check:
@@ -107,7 +106,7 @@ jobs:
           DEPLOY_SERVICE_ACCOUNT: ${{ vars.GCP_SERVICE_ACCOUNT }}
         run: |
           set -euo pipefail
-          for name in WIF_PROVIDER DEPLOY_SERVICE_ACCOUNT CLOUD_RUN_SERVICE_ACCOUNT; do
+          for name in WIF_PROVIDER DEPLOY_SERVICE_ACCOUNT; do
             if [[ -z "${!name}" ]]; then
               echo "::error::Missing required deployment configuration: $name"
               exit 1
@@ -149,24 +148,15 @@ jobs:
           docker push "${IMAGE}:${GITHUB_SHA}"
           docker push "${IMAGE}:latest"
 
-      - name: Deploy to Cloud Run
+      - name: Update the Cloud Run image
         env:
           IMAGE: ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/${{ env.SERVICE_NAME }}
         run: |
-          gcloud run deploy "${SERVICE_NAME}" \
+          gcloud run services update "${SERVICE_NAME}" \
             --image "${IMAGE}:${GITHUB_SHA}" \
             --project "${PROJECT_ID}" \
             --region "${REGION}" \
             --platform managed \
-            --allow-unauthenticated \
-            --port 8080 \
-            --memory 512Mi \
-            --cpu 1 \
-            --min-instances 0 \
-            --max-instances 10 \
-            --startup-probe="httpGet.path=/health,httpGet.port=8080,initialDelaySeconds=0,timeoutSeconds=2,periodSeconds=5,failureThreshold=12" \
-            --liveness-probe="httpGet.path=/health,httpGet.port=8080,initialDelaySeconds=5,timeoutSeconds=2,periodSeconds=30,failureThreshold=3" \
-            --service-account "${CLOUD_RUN_SERVICE_ACCOUNT}" \
             --quiet
 
       - name: Read deployed service URL
